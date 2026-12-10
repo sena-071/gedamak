@@ -1,18 +1,38 @@
 import type { RealtimeChannel, User } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase/client";
 import { ApiError, toApiError } from "./errors";
-import type { AuthUser, ChannelState, GedamakApi, Queue, Ticket, TicketFilter } from "./types";
+import type {
+  AppNotification,
+  AuthUser,
+  ChannelState,
+  GedamakApi,
+  Institution,
+  InstitutionStats,
+  Position,
+  Queue,
+  QueueState,
+  QueueStats,
+  Service,
+  StaffAssignment,
+  Ticket,
+} from "./types";
 
-/** Real integration against API_CONTRACT.md v1. */
+/** Real integration against API_CONTRACT.md v2. */
 
 const toUser = (u: User | null | undefined): AuthUser | null =>
   u ? { id: u.id, email: u.email ?? null } : null;
 
-/** RPCs return a single ticket object; accept a one-row array defensively. */
-function oneTicket(data: unknown): Ticket | null {
+/** RPCs return a single object; accept a one-row array defensively. */
+function one<T>(data: unknown): T | null {
   if (data == null) return null;
-  if (Array.isArray(data)) return (data[0] as Ticket | undefined) ?? null;
-  return data as Ticket;
+  if (Array.isArray(data)) return (data[0] as T | undefined) ?? null;
+  return data as T;
+}
+
+function must<T>(data: unknown, fn: string): T {
+  const v = one<T>(data);
+  if (!v) throw new ApiError("unknown", `${fn} returned nothing`);
+  return v;
 }
 
 function channelState(status: string): ChannelState {
@@ -20,6 +40,9 @@ function channelState(status: string): ChannelState {
   if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") return "offline";
   return "connecting";
 }
+
+/** Africa/Nouakchott is UTC+0 all year, so the queue date is the UTC date. */
+export const queueDateToday = () => new Date().toISOString().slice(0, 10);
 
 let channelSeq = 0;
 
@@ -32,23 +55,10 @@ export function createSupabaseApi(): GedamakApi {
     return data;
   }
 
-  function watch<T>(
-    table: "queues" | "tickets",
-    filter: string | undefined,
-    onRow: (row: T) => void,
-    onState: (s: ChannelState) => void,
-  ) {
-    const name = `gdk-${table}-${filter ?? "all"}-${++channelSeq}`;
-    const base = { schema: "public", table, ...(filter ? { filter } : {}) };
-    let ch: RealtimeChannel = sb.channel(name);
-    for (const event of ["INSERT", "UPDATE"] as const) {
-      ch = ch.on("postgres_changes", { event, ...base }, (payload) => onRow(payload.new as T));
-    }
-    onState("connecting");
-    ch.subscribe((status) => onState(channelState(status)));
-    return () => {
-      void sb.removeChannel(ch);
-    };
+  async function rows<T>(p: PromiseLike<{ data: unknown; error: unknown }>): Promise<T[]> {
+    const { data, error } = await p;
+    if (error) throw toApiError(error);
+    return (data ?? []) as T[];
   }
 
   return {
@@ -64,11 +74,14 @@ export function createSupabaseApi(): GedamakApi {
       return () => data.subscription.unsubscribe();
     },
 
-    async signUp(email, password) {
+    async signUp(email, password, fullName) {
       const { data, error } = await sb.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: `${window.location.origin}/app` },
+        options: {
+          emailRedirectTo: `${window.location.origin}/app`,
+          ...(fullName ? { data: { full_name: fullName } } : {}),
+        },
       });
       if (error) throw toApiError(error);
       // Supabase returns a user with no identities when the email already exists.
@@ -87,7 +100,7 @@ export function createSupabaseApi(): GedamakApi {
     },
 
     async signOut() {
-      // Contract: remove subscriptions on sign-out.
+      // Contract: dispose of subscriptions on sign-out.
       await sb.removeAllChannels();
       const { error } = await sb.auth.signOut();
       if (error) throw toApiError(error);
@@ -103,50 +116,143 @@ export function createSupabaseApi(): GedamakApi {
       if (error) throw toApiError(error);
     },
 
-    async listQueues() {
-      const { data, error } = await sb.from("queues").select("*").order("created_at", { ascending: true });
-      if (error) throw toApiError(error);
-      return (data ?? []) as Queue[];
+    listInstitutions() {
+      return rows<Institution>(sb.from("institutions").select("*").eq("active", true).order("name_fr"));
     },
 
-    async listTickets(filter: TicketFilter = {}) {
-      let q = sb.from("tickets").select("*").order("number", { ascending: true });
-      if (filter.queueId) q = q.eq("queue_id", filter.queueId);
-      if (filter.userId) q = q.eq("user_id", filter.userId);
-      const { data, error } = await q;
-      if (error) throw toApiError(error);
-      return (data ?? []) as Ticket[];
+    listServices(filter = {}) {
+      let q = sb.from("services").select("*").eq("active", true);
+      if (filter.institutionId) q = q.eq("institution_id", filter.institutionId);
+      if (filter.ids) q = q.in("id", filter.ids);
+      return rows<Service>(q.order("ticket_prefix"));
+    },
+
+    myAssignments(userId) {
+      return rows<StaffAssignment>(
+        sb.from("staff_assignments").select("*").eq("user_id", userId).eq("active", true),
+      );
+    },
+
+    async dailyQueue(serviceId) {
+      return must<Queue>(await rpc("daily_queue", { p_service_id: serviceId }), "daily_queue");
+    },
+
+    getQueues(ids) {
+      if (ids.length === 0) return Promise.resolve([]);
+      return rows<Queue>(sb.from("queues").select("*").in("id", ids));
+    },
+
+    listTodayQueues(filter) {
+      let q = sb.from("queues").select("*").eq("queue_date", queueDateToday());
+      if (filter.serviceIds) q = q.in("service_id", filter.serviceIds);
+      if (filter.institutionId) q = q.eq("institution_id", filter.institutionId);
+      return rows<Queue>(q);
+    },
+
+    getQueueStates(queueIds) {
+      if (queueIds.length === 0) return Promise.resolve([]);
+      return rows<QueueState>(sb.from("queue_public_state").select("*").in("queue_id", queueIds));
+    },
+
+    listMyTickets(userId) {
+      return rows<Ticket>(
+        sb.from("tickets").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(50),
+      );
+    },
+
+    async getTicket(ticketId) {
+      const list = await rows<Ticket>(sb.from("tickets").select("*").eq("id", ticketId).limit(1));
+      return list[0] ?? null;
+    },
+
+    listQueueTickets(queueId) {
+      return rows<Ticket>(sb.from("tickets").select("*").eq("queue_id", queueId).order("number"));
     },
 
     async joinQueue(queueId) {
-      const t = oneTicket(await rpc("join_queue", { p_queue_id: queueId }));
-      if (!t) throw new ApiError("unknown", "join_queue returned no ticket");
-      return t;
+      return must<Ticket>(await rpc("join_queue", { p_queue_id: queueId }), "join_queue");
+    },
+
+    async ticketPosition(ticketId) {
+      return must<Position>(await rpc("ticket_position", { p_ticket_id: ticketId }), "ticket_position");
     },
 
     async cancelTicket(ticketId) {
-      const t = oneTicket(await rpc("cancel_ticket", { p_ticket_id: ticketId }));
-      if (!t) throw new ApiError("unknown", "cancel_ticket returned no ticket");
-      return t;
+      return must<Ticket>(await rpc("cancel_ticket", { p_ticket_id: ticketId }), "cancel_ticket");
     },
 
-    async serveNext(queueId) {
-      return oneTicket(await rpc("serve_next", { p_queue_id: queueId }));
+    async callNext(queueId) {
+      return one<Ticket>(await rpc("call_next", { p_queue_id: queueId }));
+    },
+
+    async startService(ticketId) {
+      return must<Ticket>(await rpc("start_service", { p_ticket_id: ticketId }), "start_service");
     },
 
     async completeTicket(ticketId) {
-      const t = oneTicket(await rpc("complete_ticket", { p_ticket_id: ticketId }));
-      if (!t) throw new ApiError("unknown", "complete_ticket returned no ticket");
-      return t;
+      return must<Ticket>(await rpc("complete_ticket", { p_ticket_id: ticketId }), "complete_ticket");
     },
 
-    subscribeQueues(onRow, onState, queueId) {
-      return watch<Queue>("queues", queueId ? `id=eq.${queueId}` : undefined, onRow, onState);
+    async skipTicket(ticketId) {
+      return must<Ticket>(await rpc("skip_ticket", { p_ticket_id: ticketId }), "skip_ticket");
     },
 
-    subscribeTickets(filter, onRow, onState) {
-      const f = "userId" in filter ? `user_id=eq.${filter.userId}` : `queue_id=eq.${filter.queueId}`;
-      return watch<Ticket>("tickets", f, onRow, onState);
+    async setQueueStatus(queueId, status) {
+      return must<Queue>(await rpc("set_queue_status", { p_queue_id: queueId, p_status: status }), "set_queue_status");
+    },
+
+    async queueStats(queueId) {
+      return must<QueueStats>(await rpc("queue_stats", { p_queue_id: queueId }), "queue_stats");
+    },
+
+    async institutionStats(institutionId) {
+      return must<InstitutionStats>(
+        await rpc("institution_stats", { p_institution_id: institutionId }),
+        "institution_stats",
+      );
+    },
+
+    listNotifications(userId) {
+      return rows<AppNotification>(
+        sb.from("notifications").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(30),
+      );
+    },
+
+    async markNotificationRead(id) {
+      const { error } = await sb.from("notifications").update({ is_read: true }).eq("id", id);
+      if (error) throw toApiError(error);
+    },
+
+    watch(target, { onChange, onState }) {
+      let filter: string | undefined;
+      switch (target.table) {
+        case "queue_public_state":
+          filter = `queue_id=eq.${target.queueId}`;
+          break;
+        case "queues":
+          filter = target.serviceId
+            ? `service_id=eq.${target.serviceId}`
+            : target.institutionId
+              ? `institution_id=eq.${target.institutionId}`
+              : undefined;
+          break;
+        case "tickets":
+          filter = "userId" in target ? `user_id=eq.${target.userId}` : `queue_id=eq.${target.queueId}`;
+          break;
+        case "notifications":
+          filter = `user_id=eq.${target.userId}`;
+          break;
+      }
+      const base = { schema: "public", table: target.table, ...(filter ? { filter } : {}) };
+      let ch: RealtimeChannel = sb.channel(`gdk-${target.table}-${filter ?? "all"}-${++channelSeq}`);
+      for (const event of ["INSERT", "UPDATE"] as const) {
+        ch = ch.on("postgres_changes", { event, ...base }, () => onChange());
+      }
+      onState("connecting");
+      ch.subscribe((status) => onState(channelState(status)));
+      return () => {
+        void sb.removeChannel(ch);
+      };
     },
   };
 }

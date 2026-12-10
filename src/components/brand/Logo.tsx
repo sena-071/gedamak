@@ -1,30 +1,46 @@
+import Image from "next/image";
+
 /**
- * GEDAMAK mark: a progress ring drawn as a "G". The ring is the queue going
- * round; the gold dot at its tip is the person whose turn is next.
- * "Gedamak" (قدّامك) means "ahead of you" in Hassaniya.
+ * GEDAMAK identity: the official ticket-and-clock mark (public/brand, cut from
+ * the supplied artwork) with the name set in Alexandria, in the mark's navy
+ * and teal. The app name is GEDAMAK everywhere.
  */
-export function LogoMark({ size = 32, tone = "light" }: { size?: number; tone?: "light" | "dark" }) {
-  const ring = tone === "dark" ? "#6EE7B7" : "#047857";
-  const track = tone === "dark" ? "rgba(110,231,183,.22)" : "rgba(4,120,87,.16)";
+type Tone = "light" | "dark";
+
+/** The ticket-and-clock mark. On dark grounds it sits on a light tile so the navy parts stay visible. */
+export function LogoMark({ size = 32, tone = "light" }: { size?: number; tone?: Tone }) {
+  const img = (
+    <Image src="/brand/nawbet-mark.png" alt="" width={360} height={279} aria-hidden="true" style={{ width: size, height: "auto" }} />
+  );
+  if (tone === "light") return img;
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <circle cx="16" cy="16" r="11" stroke={track} strokeWidth="3.2" />
-      <path d="M23.78 8.22A11 11 0 1 0 27 16h-9" stroke={ring} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="23.78" cy="8.22" r="2.9" fill="#C8A96B" />
-    </svg>
+    <span className="inline-grid place-items-center rounded-md bg-paper" style={{ padding: Math.round(size * 0.14) }} aria-hidden="true">
+      {img}
+    </span>
   );
 }
 
-export function Logo({ tone = "light", className = "" }: { tone?: "light" | "dark"; className?: string }) {
+/** "GEDAMAK" in type; `height` is the cap height in px. */
+export function Wordmark({ tone = "light", height = 18 }: { tone?: Tone; height?: number }) {
+  return (
+    <span
+      className="font-display inline-block font-bold leading-none tracking-[-0.02em]"
+      style={{ fontSize: Math.round(height * 1.36) }}
+      dir="ltr"
+      lang="fr"
+    >
+      <span className={tone === "dark" ? "text-white" : "text-ink"}>GEDA</span>
+      <span className={tone === "dark" ? "text-mint" : "text-teal-ink"}>MAK</span>
+    </span>
+  );
+}
+
+/** Header lockup: mark + name. */
+export function Logo({ tone = "light", className = "" }: { tone?: Tone; className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`} dir="ltr">
-      <LogoMark tone={tone} />
-      <span
-        className={`text-[1.0625rem] font-extrabold tracking-[0.14em] ${tone === "dark" ? "text-white" : "text-ink"}`}
-        style={{ fontFamily: "var(--font-manrope)" }}
-      >
-        GEDAMAK
-      </span>
+      <LogoMark size={tone === "dark" ? 30 : 40} tone={tone} />
+      <Wordmark tone={tone} height={16} />
     </span>
   );
 }

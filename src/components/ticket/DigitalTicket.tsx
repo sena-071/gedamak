@@ -1,214 +1,250 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import type { ChannelState, Queue, Ticket } from "@/lib/api";
+import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { BellRing, Check } from "lucide-react";
+import type { ReactNode } from "react";
+import type { ChannelState, QueueStatus, TicketStatus } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { LogoMark } from "@/components/brand/Logo";
+import { ease } from "@/lib/motion";
+import { Wordmark } from "@/components/brand/Logo";
 import { LiveIndicator } from "@/components/ui/bits";
+import { RollingNumber } from "@/components/ui/RollingNumber";
 
-const pad = (n: number) => String(n).padStart(3, "0");
-const STOPS = ["waiting", "serving", "completed"] as const;
-
-interface Props {
-  ticket: Ticket;
-  queue?: Queue;
-  live: ChannelState;
-  size?: "full" | "compact";
+export interface WalletTicketProps {
+  number: string;
+  service: string;
+  institution?: string;
+  status: TicketStatus;
+  ahead?: number | null;
+  eta?: number | null;
+  current?: string | null;
+  issuedAt?: string;
+  live?: ChannelState;
+  queueStatus?: QueueStatus;
+  /** Text for the "your turn" banner (the demo names a counter). */
+  turnLine?: string;
+  size?: "lg" | "md";
+  /** Colour behind the card, used to cut the perforation notches. */
+  ground?: string;
+  footer?: ReactNode;
+  /** Drops the status message (for small stages such as the landing scene). */
+  compact?: boolean;
+  className?: string;
 }
 
-/**
- * The GEDAMAK ticket. Every value shown comes from the backend rows:
- * number, status and timestamps from public.tickets, the queue name and the
- * last issued number from public.queues. No position or wait estimate is
- * shown, because the contract does not expose one.
- */
-export function DigitalTicket({ ticket, queue, live, size = "full" }: Props) {
-  const { d, num, time } = useI18n();
-  const reduce = useReducedMotion();
-  const s = ticket.status;
-  const turn = s === "serving";
-  const done = s === "completed";
-  const cancelled = s === "cancelled";
-  const stopIndex = cancelled ? -1 : STOPS.indexOf(s as (typeof STOPS)[number]);
-  const compact = size === "compact";
+const STEPS = ["waiting", "called", "serving", "completed"] as const;
 
-  const surface = cancelled
-    ? "bg-[#33433d]"
-    : done
-      ? "bg-[linear-gradient(160deg,#0d4a39,#0a3a2d)]"
-      : turn
-        ? "bg-[linear-gradient(160deg,#0b5a42_0%,#06402f_55%,#053526_100%)]"
-        : "bg-[linear-gradient(160deg,#0a523d_0%,#06402f_60%,#04382a_100%)]";
+/**
+ * The GEDAMAK ticket: a wallet pass in midnight navy with a printed stub.
+ * A soft light follows a fine pointer across its surface; it never tilts.
+ */
+export function WalletTicket({
+  number,
+  service,
+  institution,
+  status,
+  ahead,
+  eta,
+  current,
+  issuedAt,
+  live,
+  queueStatus = "open",
+  turnLine,
+  size = "lg",
+  ground = "var(--color-paper)",
+  footer,
+  compact = false,
+  className = "",
+}: WalletTicketProps) {
+  const { d, num } = useI18n();
+  const reduce = useReducedMotion();
+  const mx = useSpring(useMotionValue(50), { stiffness: 120, damping: 20 });
+  const my = useSpring(useMotionValue(30), { stiffness: 120, damping: 20 });
+  const glow = useMotionTemplate`radial-gradient(420px circle at ${mx}% ${my}%, rgb(94 227 211 / 0.16), transparent 55%)`;
+
+  const called = status === "called";
+  const terminal = status === "completed" || status === "cancelled" || status === "skipped";
+  const stepIndex = status === "skipped" || status === "cancelled" ? -1 : STEPS.indexOf(status as (typeof STEPS)[number]);
+  const lg = size === "lg";
+
+  const message =
+    status === "waiting"
+      ? queueStatus === "paused"
+        ? d.ticket.pausedText
+        : queueStatus === "closed"
+          ? d.ticket.closedText
+          : ahead === 0
+            ? d.ticket.nextText
+            : d.ticket.waitingText
+      : status === "called"
+        ? (turnLine ?? d.ticket.calledText)
+        : status === "serving"
+          ? d.ticket.servingText
+          : status === "completed"
+            ? d.ticket.completedText
+            : status === "skipped"
+              ? d.ticket.skippedText
+              : d.ticket.cancelledText;
 
   return (
-    <div className={`relative ${compact ? "" : "mx-auto w-full max-w-[25rem]"}`}>
-      {/* "Your turn" halo: one gold pulse when the status flips to serving. */}
-      <AnimatePresence>
-        {turn && !reduce && (
-          <motion.span
-            key="halo"
-            className="pointer-events-none absolute -inset-1 rounded-[26px] ring-2 ring-gold"
-            initial={{ opacity: 0.9, scale: 1 }}
-            animate={{ opacity: [0.9, 0, 0.6, 0], scale: [1, 1.05, 1.02, 1.08] }}
-            transition={{ duration: 1.8, ease: "easeOut" }}
-          />
-        )}
-      </AnimatePresence>
-
+    <div className={`relative ${className}`}>
+      {/* Layered plate behind the pass */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-5 -bottom-3 top-6 rounded-xl bg-navy-2/60 blur-[0.5px]"
+        style={{ transform: "rotate(-2.2deg)" }}
+      />
       <motion.article
-        layout
-        aria-label={`${d.ticket.number} ${ticket.number} — ${d.status[s]}`}
-        className={`on-dark relative overflow-hidden rounded-xl text-white shadow-ticket ${surface} ${
-          turn ? "ring-1 ring-gold/70" : "ring-1 ring-white/10"
+        className={`on-dark relative isolate overflow-hidden rounded-xl text-white shadow-float transition-[background] duration-700 ${
+          terminal ? "grayscale-[0.35]" : ""
         }`}
+        style={{
+          background: called
+            ? "linear-gradient(158deg, #00b8c4 0%, #0d7fb0 34%, #123d80 78%, #081c38 100%)"
+            : "linear-gradient(158deg, #1b4f9e 0%, #123d80 34%, #081c38 78%, #061730 100%)",
+        }}
+        onPointerMove={(e) => {
+          if (reduce || e.pointerType !== "mouse") return;
+          const r = e.currentTarget.getBoundingClientRect();
+          mx.set(((e.clientX - r.left) / r.width) * 100);
+          my.set(((e.clientY - r.top) / r.height) * 100);
+        }}
+        animate={called && !reduce ? { boxShadow: ["0 0 0 0 rgb(14 185 169 / 0.55)", "0 0 0 18px rgb(14 185 169 / 0)"] } : undefined}
+        transition={called ? { duration: 1.6, repeat: 2, ease: "easeOut" } : undefined}
+        aria-label={`${d.ticket.number} ${number} — ${d.status[status]}`}
       >
-        {/* Fine guilloché lines, like security print on a pass. */}
-        <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.07]" aria-hidden="true">
-          <defs>
-            <pattern id={`g-${ticket.id}`} width="22" height="22" patternUnits="userSpaceOnUse">
-              <circle cx="11" cy="11" r="10" fill="none" stroke="#6EE7B7" strokeWidth=".6" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill={`url(#g-${ticket.id})`} />
+        <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: glow }} />
+        {/* Fine guilloché lines, the security print of a real ticket */}
+        <svg aria-hidden="true" className="pointer-events-none absolute -end-16 -top-16 size-64 opacity-[0.07]" viewBox="0 0 200 200">
+          {Array.from({ length: 9 }, (_, i) => (
+            <circle key={i} cx="100" cy="100" r={20 + i * 10} fill="none" stroke="white" strokeWidth="0.8" />
+          ))}
         </svg>
 
-        <div className={`relative ${compact ? "p-5" : "p-6 sm:p-7"}`}>
-          <header className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2" dir="ltr">
-              <LogoMark size={22} tone="dark" />
-              <span className="text-xs font-extrabold tracking-[0.18em] text-white/90">GEDAMAK</span>
-            </span>
-            <LiveIndicator state={live} tone="dark" />
-          </header>
-
-          <p className={`mt-5 line-clamp-2 font-semibold text-mint/95 ${compact ? "text-sm" : "text-base"}`} dir="auto">
-            {queue?.name ?? "—"}
+        <div className={`@container ${lg ? "px-6 pt-6 sm:px-7" : "px-5 pt-5"}`}>
+          <div className="flex items-center justify-between gap-3">
+            <Wordmark tone="dark" height={lg ? 15 : 13} />
+            {live && <LiveIndicator state={live} tone="dark" />}
+          </div>
+          <p className="mt-5 truncate text-sm text-white/65">
+            {institution ? `${institution} · ` : ""}
+            <span className="text-white/90">{service}</span>
           </p>
 
-          <div className="mt-3 flex items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold text-white/60">{d.ticket.number}</p>
-              <div className="relative overflow-hidden" dir="ltr">
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.p
-                    key={ticket.number}
-                    className={`numeral font-extrabold ${cancelled ? "text-white/45 line-through decoration-2" : turn ? "text-gold" : "text-white"} ${
-                      compact ? "text-[3.5rem]" : "text-[5.5rem] sm:text-[6.25rem]"
-                    }`}
-                    initial={{ y: "60%", opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: "-60%", opacity: 0 }}
-                    transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    {pad(ticket.number)}
-                  </motion.p>
-                </AnimatePresence>
-              </div>
+          <div className="mt-1 flex items-end justify-between gap-4">
+            <div className="min-w-0">
+              <span className="sr-only">{d.ticket.number}</span>
+              <RollingNumber value={number} className={`numeral block whitespace-nowrap  leading-[1.05] ${lg ? "text-[clamp(3rem,20cqw,6.5rem)]" : "text-[clamp(2.5rem,17cqw,3.5rem)]"}`} />
             </div>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={s}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.25 }}
-                className={`mb-2 inline-flex h-8 items-center rounded-full px-3 text-xs font-bold ${
-                  turn
-                    ? "bg-gold text-forest"
-                    : cancelled
-                      ? "bg-white/10 text-white/70"
-                      : done
-                        ? "bg-white/12 text-white"
-                        : "bg-mint/15 text-mint"
-                }`}
-              >
-                {d.status[s]}
-              </motion.span>
+            <AnimatePresence mode="popLayout" initial={false}>
+              {status === "waiting" && ahead != null && (
+                <motion.div
+                  key="ahead"
+                  className="mb-2 shrink-0 text-end"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.3, ease: ease.out }}
+                >
+                  <RollingNumber value={num(ahead)} className={`numeral  text-mint ${lg ? "text-4xl" : "text-3xl"}`} />
+                  <div className="mt-1 text-xs text-white/60">{d.ticket.ahead}</div>
+                </motion.div>
+              )}
+              {called && (
+                <motion.span
+                  key="bell"
+                  className="mb-3 grid size-12 shrink-0 place-items-center rounded-full bg-white text-teal-ink"
+                  initial={{ scale: 0.4, opacity: 0, rotate: -30 }}
+                  animate={{ scale: 1, opacity: 1, rotate: [0, -14, 12, -8, 0] }}
+                  exit={{ scale: 0.6, opacity: 0 }}
+                  transition={{ duration: 0.7, ease: ease.out }}
+                >
+                  <BellRing className="size-5" aria-hidden="true" />
+                </motion.span>
+              )}
+              {status === "completed" && (
+                <motion.span
+                  key="done"
+                  className="mb-3 grid size-12 shrink-0 place-items-center rounded-full bg-white/10 text-mint"
+                  initial={{ scale: 0.5, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 22 }}
+                >
+                  <Check className="size-5" aria-hidden="true" />
+                </motion.span>
+              )}
             </AnimatePresence>
           </div>
 
-          {/* Progress rail: waiting → at the counter → done */}
-          {!cancelled && (
-            <div className="mt-6" aria-hidden="true">
-              <div className="relative h-1 rounded-full bg-white/12">
-                <motion.div
-                  className={`absolute inset-y-0 start-0 rounded-full ${turn ? "bg-gold" : "bg-mint"}`}
-                  initial={false}
-                  animate={{ width: `${(Math.max(stopIndex, 0) / 2) * 100}%` }}
-                  transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                />
-                <div className="absolute inset-0 flex items-center justify-between">
-                  {STOPS.map((stop, i) => (
-                    <span
-                      key={stop}
-                      className={`size-3 rounded-full ring-[3px] transition-colors duration-500 ${
-                        i < stopIndex
-                          ? "bg-mint ring-[#06402f]"
-                          : i === stopIndex
-                            ? turn
-                              ? "bg-gold ring-gold/30"
-                              : "bg-white ring-mint/40"
-                            : "bg-[#0a3d2e] ring-white/15"
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
-              <div className="mt-2.5 flex justify-between text-[0.6875rem] font-semibold text-white/55">
-                {STOPS.map((stop, i) => (
-                  <span key={stop} className={i === stopIndex ? "text-white" : ""}>
-                    {d.ticket.steps[stop]}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
+          {/* Status line */}
+          <AnimatePresence mode="wait" initial={false}>
+            {!compact && (
+            <motion.div
+              key={`${status}-${queueStatus}-${ahead === 0}`}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.28, ease: ease.out }}
+              className={`mt-5 rounded-[14px] px-4 py-3 ${
+                called ? "bg-white text-night" : "bg-white/[0.06] text-white/85 ring-1 ring-inset ring-white/10"
+              }`}
+            >
+              {called && <p className="font-display text-lg font-semibold">{d.status.called}</p>}
+              <p className={called ? "text-sm text-ink-2" : "text-sm"}>{message}</p>
+            </motion.div>
+            )}
+          </AnimatePresence>
 
-          {!compact && (
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.p
-                key={s}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className={`mt-6 min-h-12 text-sm leading-relaxed ${turn ? "font-semibold text-white" : "text-white/75"}`}
-              >
-                {turn
-                  ? d.ticket.servingText
-                  : done
-                    ? d.ticket.completedText
-                    : cancelled
-                      ? d.ticket.cancelledText
-                      : d.ticket.waitingText}
-              </motion.p>
-            </AnimatePresence>
-          )}
+          {/* Progress rail */}
+          <ol className="mt-5 grid grid-cols-4 gap-1.5" aria-label={d.ticket.activity}>
+            {STEPS.map((s, i) => {
+              const done = stepIndex >= i;
+              return (
+                <li key={s} className="min-w-0">
+                  <div className="h-1.5 overflow-hidden rounded-full bg-white/12">
+                    <motion.div
+                      className={`h-full origin-[var(--o)] rounded-full ${called && i === 1 ? "bg-white" : "bg-teal"} [--o:left] rtl:[--o:right]`}
+                      initial={false}
+                      animate={{ scaleX: done ? 1 : 0 }}
+                      transition={{ duration: 0.7, ease: ease.out, delay: done ? i * 0.08 : 0 }}
+                    />
+                  </div>
+                  <span className={`mt-1.5 block truncate text-[0.6875rem] ${done ? "text-white/85" : "text-white/40"}`}>
+                    {d.ticket.steps[s]}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
         </div>
 
-        {!compact && (
-          <>
-            {/* Tear line with punched notches, like a boarding pass. */}
-            <div className="relative h-0" aria-hidden="true">
-              <span className="absolute -start-3 -top-3 size-6 rounded-full bg-[var(--notch,var(--color-canvas))]" />
-              <span className="absolute -end-3 -top-3 size-6 rounded-full bg-[var(--notch,var(--color-canvas))]" />
-              <div className="mx-6 border-t-2 border-dashed border-white/15" />
-            </div>
-            <dl className="relative grid grid-cols-3 gap-3 px-6 py-5 text-xs sm:px-7">
-              <div>
-                <dt className="text-white/55">{d.ticket.issued}</dt>
-                <dd className="mt-1 font-bold tnum">{time(ticket.created_at)}</dd>
-              </div>
-              <div>
-                <dt className="text-white/55">{d.ticket.updated}</dt>
-                <dd className="mt-1 font-bold tnum">{time(ticket.updated_at)}</dd>
-              </div>
-              <div>
-                <dt className="text-white/55">{d.ticket.lastIssued}</dt>
-                <dd className="mt-1 font-bold tnum">{queue ? `N° ${num(queue.last_ticket_number)}` : "—"}</dd>
-              </div>
-            </dl>
-          </>
-        )}
+        {/* Perforation */}
+        <div className="relative mt-5" aria-hidden="true">
+          <span className="absolute -start-3 top-1/2 size-6 -translate-y-1/2 rounded-full" style={{ background: ground }} />
+          <span className="absolute -end-3 top-1/2 size-6 -translate-y-1/2 rounded-full" style={{ background: ground }} />
+          <div className="mx-5 border-t-[1.5px] border-dashed border-white/20" />
+        </div>
+
+        {/* Stub */}
+        <dl className={`grid grid-cols-3 gap-3 ${lg ? "px-6 pb-6 pt-4 sm:px-7" : "px-5 pb-5 pt-4"} text-[0.6875rem] text-white/55`}>
+          <div className="min-w-0">
+            <dt>{d.ticket.issued}</dt>
+            <dd className="tnum mt-0.5 truncate text-sm font-medium text-white">{issuedAt ?? "—"}</dd>
+          </div>
+          <div className="min-w-0">
+            <dt>{d.ticket.current}</dt>
+            <dd className="tnum mt-0.5 truncate text-sm font-medium text-white" dir="ltr">
+              {current ? <RollingNumber value={current} /> : "—"}
+            </dd>
+          </div>
+          <div className="min-w-0">
+            <dt>{d.landing.eta}</dt>
+            <dd className="tnum mt-0.5 truncate text-sm font-medium text-white">
+              {status === "waiting" && eta != null ? d.common.approx(eta) : "—"}
+            </dd>
+          </div>
+        </dl>
+        {footer}
       </motion.article>
     </div>
   );

@@ -1,191 +1,192 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Check, Pause, Play } from "lucide-react";
-import { useEffect, useState } from "react";
+import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { ArrowRight, Check } from "lucide-react";
+import { useRef } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { LogoMark } from "@/components/brand/Logo";
+import { Particles } from "@/components/three/Particles";
+import { GlassCube } from "@/components/three/GlassCube";
+import { DepthArt } from "@/components/three/DepthArt";
 import { ButtonLink, buttonClass } from "@/components/ui/Button";
+import { Magnetic } from "@/components/ui/Magnetic";
+import { ArtImage } from "./ArtImage";
 
-const ease = [0.16, 1, 0.3, 1] as const;
-
+/*
+ * The cinematic hero. The supplied phone render is the subject; around it sit
+ * separate layers that move on their own: breathing light behind and over the
+ * device, a scan beam registered on the QR in the render, a pulsing pedestal,
+ * glass cubes in front at three depths, and a particle field. The device leans
+ * toward the pointer, floats, and recedes as the page scrolls on.
+ * Entrances are CSS keyframes, so the text and the image paint before hydration.
+ */
 export function Hero() {
-  const { d } = useI18n();
+  const { d, dir } = useI18n();
   const { user } = useAuth();
-  return (
-    <section className="relative overflow-hidden" aria-labelledby="hero-title">
-      {/* One large ring from the mark, sitting behind the ticket. */}
-      <svg
-        className="pointer-events-none absolute -end-[18rem] top-[-6rem] h-[52rem] w-[52rem] text-emerald/[0.07] max-lg:-end-[26rem] max-lg:top-[18rem]"
-        viewBox="0 0 100 100"
-        aria-hidden="true"
-      >
-        <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" strokeWidth="9" />
-      </svg>
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLElement>(null);
+  const img = useRef<HTMLImageElement>(null);
+  const pointer = useRef({ x: 0, y: 0, active: false });
+  const side = dir === "rtl" ? -1 : 1;
 
-      <div className="wrap relative grid items-center gap-12 pb-20 pt-10 sm:pt-16 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-12 lg:gap-8 lg:pb-24">
-        <div className="lg:col-span-7">
-          <motion.h1
-            id="hero-title"
-            className="max-w-[15ch] text-[2.5rem] font-extrabold leading-[1.02] sm:text-[3.5rem] lg:text-[4.25rem]"
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease }}
-          >
-            {d.landing.heroTitle}
-          </motion.h1>
-          <motion.p
-            className="mt-6 max-w-[34rem] text-lg text-ink-2 sm:text-xl"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.1, ease }}
-          >
-            {d.landing.heroLead}
-          </motion.p>
-          <motion.div
-            className="mt-9 flex flex-col gap-3 sm:flex-row"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2, ease }}
-          >
-            <ButtonLink href={user ? "/app" : "/register"} size="lg" className="group">
-              {d.landing.ctaTicket}
-              <ArrowRight className="flip-rtl size-[18px] transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
-            </ButtonLink>
-            <a href="#how" className={buttonClass("secondary", "lg")}>
-              {d.landing.ctaHow}
-            </a>
+  // Pointer, -0.5..0.5, smoothed
+  const pxRaw = useMotionValue(0);
+  const pyRaw = useMotionValue(0);
+  const px = useSpring(pxRaw, { stiffness: 50, damping: 16 });
+  const py = useSpring(pyRaw, { stiffness: 50, damping: 16 });
+
+  // Scroll: the device recedes and turns away as the hero leaves
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const sScale = useTransform(scrollYProgress, [0, 1], [1, 0.84]);
+  const sY = useTransform(scrollYProgress, [0, 1], [0, 140]);
+  const sFade = useTransform(scrollYProgress, [0.5, 1], [1, 0.15]);
+
+  const rotateY = useTransform(() => px.get() * 12 + scrollYProgress.get() * -10 * side);
+  const rotateX = useTransform(() => -py.get() * 9 + scrollYProgress.get() * 12);
+
+  // A light in the page itself follows the cursor
+  const lx = useTransform(px, (v) => `${(v + 0.5) * 100}%`);
+  const ly = useTransform(py, (v) => `${(v + 0.5) * 100}%`);
+  const cursorLight = useMotionTemplate`radial-gradient(38rem 30rem at ${lx} ${ly}, rgb(22 139 255 / 0.16), transparent 70%)`;
+
+  // Layers move by depth: light behind moves against the pointer, cubes in front with it
+  const backX = useTransform(px, (v) => v * -26);
+  const backY = useTransform(py, (v) => v * -18);
+  const nearX = useTransform(px, (v) => v * 34);
+  const nearY = useTransform(py, (v) => v * 24);
+  const nearestX = useTransform(px, (v) => v * 60);
+  const nearestY = useTransform(py, (v) => v * 42);
+
+  const lines = d.landing.heroLines;
+
+  return (
+    <section
+      ref={ref}
+      id="hero"
+      aria-labelledby="hero-title"
+      className="relative isolate overflow-hidden lg:min-h-[calc(100svh-4rem-var(--banner,0px))]"
+      onPointerMove={(e) => {
+        if (reduce || e.pointerType !== "mouse") return;
+        const r = e.currentTarget.getBoundingClientRect();
+        pxRaw.set((e.clientX - r.left) / r.width - 0.5);
+        pyRaw.set((e.clientY - r.top) / r.height - 0.5);
+        // the render's own parallax works in the image's frame
+        const a = img.current?.getBoundingClientRect();
+        if (a && a.width) {
+          pointer.current = {
+            x: Math.max(-0.75, Math.min(0.75, (e.clientX - a.left) / a.width - 0.5)),
+            y: Math.max(-0.75, Math.min(0.75, (e.clientY - a.top) / a.height - 0.5)),
+            active: true,
+          };
+        }
+      }}
+      onPointerLeave={() => {
+        pxRaw.set(0);
+        pyRaw.set(0);
+        pointer.current = { x: 0, y: 0, active: false };
+      }}
+    >
+      {/* Atmosphere: the render's own light, continued into the page */}
+      <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[radial-gradient(60rem_42rem_at_72%_48%,#0a2a5c_0%,#061730_45%,transparent_75%)] rtl:bg-[radial-gradient(60rem_42rem_at_28%_48%,#0a2a5c_0%,#061730_45%,transparent_75%)]" />
+      {!reduce && <motion.div aria-hidden="true" className="absolute inset-0 -z-10 max-lg:hidden" style={{ background: cursorLight }} />}
+      <Particles paused={!!reduce} className="-z-10 opacity-70" />
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-night" />
+
+      <div className="wrap relative grid gap-y-8 pb-14 pt-10 sm:pt-14 lg:min-h-[inherit] lg:grid-cols-12 lg:content-center lg:py-16">
+        {/* Kicker and headline */}
+        <div className="lg:col-span-5 lg:col-start-1 lg:row-start-1 lg:self-end">
+          <p className="hero-in inline-flex items-center gap-2.5 rounded-full py-1.5 pe-3.5 ps-2.5 text-sm text-muted glass" style={{ ["--i" as string]: 0 }}>
+            <span className="size-2 rounded-full bg-teal animate-pulse-dot" aria-hidden="true" />
+            {d.landing.heroKicker}
+          </p>
+          <h1 id="hero-title" className="mt-6 text-4xl">
+            {lines.map((l, i) => (
+              <span key={l} className="block overflow-hidden pb-[0.08em]">
+                <span className="line-in text-lit block" style={{ ["--i" as string]: i }}>
+                  {l}
+                </span>
+              </span>
+            ))}
+          </h1>
+        </div>
+
+        {/* The device: about 60% of the composition on large screens, bleeding to the page edge */}
+        <div className="relative -mx-[clamp(1.125rem,4vw,2.5rem)] lg:absolute lg:inset-y-0 lg:end-[calc((100%-100vw)/2)] lg:start-[38%] lg:mx-0 lg:flex lg:items-center">
+          <motion.div className="relative w-full [perspective:1600px]" style={reduce ? undefined : { scale: sScale, y: sY, opacity: sFade }}>
+            {/* light behind the device, against the pointer */}
+            <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0" style={reduce ? undefined : { x: backX, y: backY }}>
+              <div className="glow-breathe absolute left-[30%] top-[18%] size-[46%] rounded-full bg-electric/30 blur-[90px]" />
+              <div className="glow-breathe absolute right-[8%] top-[10%] size-[34%] rounded-full bg-teal/20 blur-[90px] [animation-delay:-3s]" />
+            </motion.div>
+
+            <motion.div className="relative [transform-style:preserve-3d]" style={reduce ? undefined : { rotateX, rotateY }}>
+              <div className="art-float">
+                <div className="art-in relative aspect-square overflow-hidden sm:aspect-[1448/1086] sm:overflow-visible">
+                  <div className="art-mask absolute inset-0 sm:relative sm:inset-auto">
+                    <ArtImage
+                      name="gedamak-hero-phone"
+                      alt={d.landing.heroArt}
+                      sizes="(min-width: 1024px) 62vw, 100vw"
+                      priority
+                      imgRef={img}
+                      className="block h-full w-full object-cover object-[46%_50%] sm:h-auto"
+                    />
+                    {/* depth-mapped parallax and light, on larger screens */}
+                    <DepthArt image={img} depthSrc="/images/gedamak-hero-phone-depth.png" pointer={pointer} />
+                  </div>
+                  {/* light over the device, screen-blended so it reads as glow on the glass */}
+                  <div aria-hidden="true" className="glow-breathe pointer-events-none absolute left-[30%] top-[22%] h-[48%] w-[38%] sm:hidden rounded-full bg-[radial-gradient(closest-side,rgb(22_139_255/0.35),transparent)] mix-blend-screen [animation-delay:-1.5s]" />
+                  {/* scan beam, registered on the QR in the render */}
+                  <div aria-hidden="true" className="pointer-events-none absolute left-[34%] top-[30%] h-[28%] w-[35%] -rotate-[4deg] overflow-hidden mix-blend-screen sm:hidden">
+                    <span className="scan-beam absolute inset-x-0 h-[3px] rounded-full bg-[linear-gradient(90deg,transparent,#00dfdb_30%,#e8ffff_50%,#00dfdb_70%,transparent)] shadow-[0_0_18px_4px_rgb(0_223_219/0.55)]" />
+                  </div>
+                  {/* the pedestal answers with a slow pulse */}
+                  <span aria-hidden="true" className="ring-pulse pointer-events-none absolute left-[2%] top-[83%] h-[9%] w-full sm:hidden rounded-[50%] border border-teal/50 mix-blend-screen" />
+                </div>
+              </div>
+
+              {/* glass cubes in front of the render, each at its own depth */}
+              <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 max-sm:hidden" style={reduce ? undefined : { x: nearX, y: nearY }}>
+                <GlassCube size={30} hue="blue" spin={16} delay={2} className="cube-drift absolute right-[9%] top-[60%]" />
+                <GlassCube size={18} hue="teal" spin={11} delay={5} className="cube-drift absolute right-[19%] top-[8%] [animation-delay:-2s]" />
+              </motion.div>
+              <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0" style={reduce ? undefined : { x: nearestX, y: nearestY }}>
+                <GlassCube size={46} hue="teal" spin={18} className="cube-drift absolute right-[4%] top-[30%] [animation-delay:-4s]" />
+                <GlassCube size={22} hue="blue" spin={13} delay={7} className="cube-drift absolute left-[16%] top-[68%] max-sm:hidden [animation-delay:-1s]" />
+              </motion.div>
+            </motion.div>
           </motion.div>
-          <motion.p
-            className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-forest"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.35 }}
-          >
-            <span className="grid size-5 place-items-center rounded-full bg-mint-soft">
-              <Check className="size-3.5" strokeWidth={3} />
+        </div>
+
+        {/* Lead and actions */}
+        <div className="lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:self-start">
+          <p className="hero-in lead max-w-[31rem]" style={{ ["--i" as string]: 3 }}>
+            {d.landing.heroLead2}
+          </p>
+          <div className="hero-in mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" style={{ ["--i" as string]: 4 }}>
+            <Magnetic className="max-sm:w-full">
+              <ButtonLink
+                href={user ? "/app" : "/register"}
+                variant="glow"
+                size="lg"
+                className="w-full sm:w-auto"
+                trailing={<ArrowRight className="size-[18px]" aria-hidden="true" />}
+              >
+                {d.landing.ctaTicket}
+              </ButtonLink>
+            </Magnetic>
+            <a href="#discover" className={buttonClass("glass", "lg")}>
+              {d.landing.ctaDiscover}
+            </a>
+          </div>
+          <p className="hero-in mt-7 inline-flex items-center gap-2 text-sm text-muted" style={{ ["--i" as string]: 5 }}>
+            <span className="grid size-5 place-items-center rounded-full bg-teal/15 text-teal">
+              <Check className="size-3" strokeWidth={3} aria-hidden="true" />
             </span>
             {d.landing.heroFact}
-          </motion.p>
+          </p>
         </div>
-
-        <motion.div
-          className="lg:col-span-5"
-          initial={{ opacity: 0, y: 28, rotate: -1.5 }}
-          animate={{ opacity: 1, y: 0, rotate: 0 }}
-          transition={{ duration: 1, delay: 0.15, ease }}
-        >
-          <AheadTicket />
-        </motion.div>
       </div>
     </section>
-  );
-}
-
-/**
- * The hero's one moment: "قدّامك" — the people ahead of you — counting down
- * until the ticket turns gold. Illustrative preview, not live data.
- */
-function AheadTicket() {
-  const { d, lang } = useI18n();
-  const reduce = useReducedMotion();
-  const [ahead, setAhead] = useState(3);
-  const [paused, setPaused] = useState(false);
-  const QUEUE = 5;
-
-  useEffect(() => {
-    if (reduce || paused) return;
-    const id = setInterval(() => setAhead((a) => (a <= 0 ? 4 : a - 1)), 2400);
-    return () => clearInterval(id);
-  }, [reduce, paused]);
-
-  const turn = ahead === 0;
-  const myNumber = 42;
-  const nowServing = myNumber - ahead - 1;
-
-  return (
-    <figure className="relative mx-auto w-full max-w-[27.5rem] lg:me-0" aria-label={d.landing.railPreview}>
-      <div
-        className={`on-dark relative overflow-hidden rounded-xl p-7 text-white shadow-ticket sm:p-8 ring-1 transition-[box-shadow] duration-700 ${
-          turn ? "ring-gold/80" : "ring-white/10"
-        } bg-[linear-gradient(160deg,#0a523d_0%,#06402f_60%,#04382a_100%)]`}
-      >
-        <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.07]" aria-hidden="true">
-          <defs>
-            <pattern id="hero-g" width="22" height="22" patternUnits="userSpaceOnUse">
-              <circle cx="11" cy="11" r="10" fill="none" stroke="#6EE7B7" strokeWidth=".6" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#hero-g)" />
-        </svg>
-
-        <div className="relative flex items-center justify-between">
-          <span className="inline-flex items-center gap-2" dir="ltr">
-            <LogoMark size={22} tone="dark" />
-            <span className="text-xs font-extrabold tracking-[0.18em] text-white/90">GEDAMAK</span>
-          </span>
-          <button
-            onClick={() => setPaused((p) => !p)}
-            className="grid size-9 place-items-center rounded-full bg-white/10 text-white/80 hover:bg-white/15"
-            aria-label={paused ? "Play" : "Pause"}
-          >
-            {paused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
-          </button>
-        </div>
-
-        <p className="relative mt-5 text-sm font-semibold text-mint/95">{d.landing.railQueue}</p>
-
-        <div className="relative mt-4 flex items-end gap-5">
-          <div className="relative h-[8.5rem] w-[6.25rem] overflow-hidden" dir="ltr">
-            {[0, 1, 2, 3, 4].map((n) =>
-              n === ahead ? (
-                <motion.span
-                  key={`${n}`}
-                  className={`numeral absolute inset-x-0 bottom-0 block text-[8.5rem] font-extrabold ${turn ? "text-gold" : "text-white"}`}
-                  initial={reduce ? false : { y: "70%", opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.6, ease }}
-                >
-                  {n}
-                </motion.span>
-              ) : null,
-            )}
-          </div>
-          <div className="pb-3">
-            <p className={`text-2xl font-bold ${lang === "ar" ? "" : "leading-tight"}`}>
-              {turn ? d.landing.railTurn : d.landing.railAhead}
-            </p>
-            <p className="mt-1 text-sm text-white/65 tnum" dir="ltr">
-              {d.landing.railTicket} N° {String(myNumber).padStart(3, "0")}
-            </p>
-          </div>
-        </div>
-
-        {/* The rail: people ahead, then you. */}
-        <div className="relative mt-7" aria-hidden="true">
-          <div className="flex items-center gap-2" dir="ltr">
-            <span className="me-1 inline-flex h-8 items-center rounded-full bg-white/10 px-2.5 text-[0.6875rem] font-bold text-white/80">
-              {d.landing.railNow} {String(Math.max(nowServing, 0)).padStart(3, "0")}
-            </span>
-            {Array.from({ length: QUEUE }).map((_, i) => {
-              const isMe = i === ahead;
-              return (
-                <span
-                  key={i}
-                  className={`h-2.5 flex-1 rounded-full transition-colors duration-500 ${
-                    isMe ? (turn ? "bg-gold" : "bg-mint") : i < ahead ? "bg-white/35" : "bg-white/10"
-                  }`}
-                />
-              );
-            })}
-          </div>
-        </div>
-      </div>
-      {/* Stub below the tear line */}
-      <div className="relative mx-auto -mt-px flex w-[92%] items-center justify-between rounded-b-lg bg-surface px-5 py-3.5 text-xs font-semibold text-muted shadow-soft ring-1 ring-line">
-        <span>{d.brand.slogan}</span>
-      </div>
-    </figure>
   );
 }

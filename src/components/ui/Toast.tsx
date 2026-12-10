@@ -34,23 +34,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <motion.div
               key={t.id}
               layout
-              initial={{ opacity: 0, y: -12, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, transition: { duration: 0.16 } }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ opacity: 0, y: -16, scale: 0.96, filter: "blur(4px)" }}
+              animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -10, scale: 0.98, transition: { duration: 0.16 } }}
+              transition={{ type: "spring", stiffness: 420, damping: 32 }}
               className={
-                "pointer-events-auto flex max-w-md items-center gap-2.5 rounded-lg px-4 py-3 text-sm font-semibold shadow-lift " +
+                "pointer-events-auto flex max-w-md items-center gap-2.5 rounded-[14px] px-4 py-3 text-sm font-semibold shadow-float " +
                 (t.tone === "error"
                   ? "bg-surface text-danger ring-1 ring-danger/25"
                   : t.tone === "turn"
-                    ? "bg-forest text-white ring-1 ring-gold/60"
-                    : "bg-ink text-white")
+                    ? "bg-teal text-night ring-1 ring-mint"
+                    : "bg-night text-white ring-1 ring-white/10")
               }
             >
               {t.tone === "error" ? (
                 <AlertCircle className="size-[18px] shrink-0" />
               ) : t.tone === "turn" ? (
-                <BellRing className="size-[18px] shrink-0 text-gold" />
+                <BellRing className="size-[18px] shrink-0" />
               ) : (
                 <CheckCircle2 className="size-[18px] shrink-0 text-mint" />
               )}

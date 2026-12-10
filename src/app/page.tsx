@@ -1,7 +1,9 @@
 import { Footer } from "@/components/layout/Footer";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Hero } from "@/components/landing/Hero";
-import { Benefits, Closing, Compare, Sectors, Steps } from "@/components/landing/Sections";
+import { Intro } from "@/components/landing/Intro";
+import { QrShowcase } from "@/components/landing/QrShowcase";
+import { Benefits, Closing, Problem, Sectors, Showcase, Steps, Transform } from "@/components/landing/Sections";
 
 export default function LandingPage() {
   return (
@@ -9,9 +11,13 @@ export default function LandingPage() {
       <SiteHeader />
       <main id="main">
         <Hero />
-        <Compare />
+        <Intro />
+        <Problem />
+        <QrShowcase />
+        <Transform />
         <Steps />
         <Sectors />
+        <Showcase />
         <Benefits />
         <Closing />
       </main>
