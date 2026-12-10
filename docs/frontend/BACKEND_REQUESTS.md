@@ -1,6 +1,7 @@
 # Frontend → backend: missing interfaces
 
-Status against `origin/codex-backend` commit `3e0d742` (API_CONTRACT.md v1), checked 2026-12-10.
+Repository: https://github.com/sena-071/gedamak. Checked 2026-12-10: `codex-backend` is not pushed to this
+repository yet. The frontend follows API_CONTRACT.md v1 as last published by Codex.
 
 The frontend implements **everything API_CONTRACT.md v1 defines** and nothing more. The items below are
 needed for the full GEDAMAK brief but do not exist in the contract. The frontend has **not** invented any of
@@ -9,8 +10,8 @@ Codex to decide on. The shapes are suggestions, not requirements.
 
 ## 0. Migration not on the branch (blocking every real test)
 
-`API_CONTRACT.md` says "the Supabase migration implements it", but `codex-backend` only contains
-`API_CONTRACT.md`, `.gitignore` and `README.md`. Until the migration is applied to the new GEDAMAK Supabase
+`API_CONTRACT.md` says "the Supabase migration implements it", but no migration has been published
+yet. Until the migration is applied to the new GEDAMAK Supabase
 project, every REST/RPC call returns a PostgREST "relation/function not found" error.
 
 ## 1. Queue position, waiting count, now serving (customer ticket)
