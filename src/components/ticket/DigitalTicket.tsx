@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ChannelState, Queue, Ticket } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { LogoMark } from "@/components/brand/Logo";
+import { Wordmark } from "@/components/brand/Logo";
 import { LiveIndicator } from "@/components/ui/bits";
 
 const pad = (n: number) => String(n).padStart(3, "0");
@@ -33,12 +33,12 @@ export function DigitalTicket({ ticket, queue, live, size = "full" }: Props) {
   const compact = size === "compact";
 
   const surface = cancelled
-    ? "bg-[#33433d]"
+    ? "bg-[#3A4658]"
     : done
-      ? "bg-[linear-gradient(160deg,#0d4a39,#0a3a2d)]"
+      ? "bg-[linear-gradient(160deg,#18385A,#0F2740)]"
       : turn
-        ? "bg-[linear-gradient(160deg,#0b5a42_0%,#06402f_55%,#053526_100%)]"
-        : "bg-[linear-gradient(160deg,#0a523d_0%,#06402f_60%,#04382a_100%)]";
+        ? "bg-[linear-gradient(160deg,#1F4670_0%,#122C47_55%,#0D2238_100%)]"
+        : "bg-[linear-gradient(160deg,#18385A_0%,#122C47_60%,#0D2238_100%)]";
 
   return (
     <div className={`relative ${compact ? "" : "mx-auto w-full max-w-[25rem]"}`}>
@@ -66,7 +66,7 @@ export function DigitalTicket({ ticket, queue, live, size = "full" }: Props) {
         <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.07]" aria-hidden="true">
           <defs>
             <pattern id={`g-${ticket.id}`} width="22" height="22" patternUnits="userSpaceOnUse">
-              <circle cx="11" cy="11" r="10" fill="none" stroke="#6EE7B7" strokeWidth=".6" />
+              <circle cx="11" cy="11" r="10" fill="none" stroke="#3DD9C5" strokeWidth=".6" />
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill={`url(#g-${ticket.id})`} />
@@ -75,8 +75,7 @@ export function DigitalTicket({ ticket, queue, live, size = "full" }: Props) {
         <div className={`relative ${compact ? "p-5" : "p-6 sm:p-7"}`}>
           <header className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-2" dir="ltr">
-              <LogoMark size={22} tone="dark" />
-              <span className="text-xs font-extrabold tracking-[0.18em] text-white/90">GEDAMAK</span>
+              <Wordmark tone="dark" height={15} />
             </span>
             <LiveIndicator state={live} tone="dark" />
           </header>
@@ -143,12 +142,12 @@ export function DigitalTicket({ ticket, queue, live, size = "full" }: Props) {
                       key={stop}
                       className={`size-3 rounded-full ring-[3px] transition-colors duration-500 ${
                         i < stopIndex
-                          ? "bg-mint ring-[#06402f]"
+                          ? "bg-mint ring-[#122C47]"
                           : i === stopIndex
                             ? turn
                               ? "bg-gold ring-gold/30"
                               : "bg-white ring-mint/40"
-                            : "bg-[#0a3d2e] ring-white/15"
+                            : "bg-[#0F2740] ring-white/15"
                       }`}
                     />
                   ))}

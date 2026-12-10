@@ -1,30 +1,51 @@
+import Image from "next/image";
+
 /**
- * GEDAMAK mark: a progress ring drawn as a "G". The ring is the queue going
- * round; the gold dot at its tip is the person whose turn is next.
- * "Gedamak" (قدّامك) means "ahead of you" in Hassaniya.
+ * Official NAWBET logo (public/brand), cut from the supplied artwork.
+ * - nawbet-mark.png: ticket + clock + arrow
+ * - nawbet-wordmark.png / -light.png: "NAWBET" for light / dark grounds
+ * - nawbet-logo.png: full lockup with the tagline
  */
-export function LogoMark({ size = 32, tone = "light" }: { size?: number; tone?: "light" | "dark" }) {
-  const ring = tone === "dark" ? "#6EE7B7" : "#047857";
-  const track = tone === "dark" ? "rgba(110,231,183,.22)" : "rgba(4,120,87,.16)";
+type Tone = "light" | "dark";
+
+/** The ticket-and-clock mark. On dark grounds it sits on a light tile so the navy parts stay visible. */
+export function LogoMark({ size = 32, tone = "light" }: { size?: number; tone?: Tone }) {
+  const img = (
+    <Image src="/brand/nawbet-mark.png" alt="" width={360} height={279} aria-hidden="true" style={{ width: size, height: "auto" }} />
+  );
+  if (tone === "light") return img;
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <circle cx="16" cy="16" r="11" stroke={track} strokeWidth="3.2" />
-      <path d="M23.78 8.22A11 11 0 1 0 27 16h-9" stroke={ring} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="23.78" cy="8.22" r="2.9" fill="#C8A96B" />
-    </svg>
+    <span className="inline-grid place-items-center rounded-md bg-canvas" style={{ padding: Math.round(size * 0.14) }} aria-hidden="true">
+      {img}
+    </span>
   );
 }
 
-export function Logo({ tone = "light", className = "" }: { tone?: "light" | "dark"; className?: string }) {
+export function Wordmark({ tone = "light", height = 18 }: { tone?: Tone; height?: number }) {
+  return (
+    <Image
+      src={tone === "dark" ? "/brand/nawbet-wordmark-light.png" : "/brand/nawbet-wordmark.png"}
+      alt="NAWBET"
+      width={720}
+      height={120}
+      style={{ height, width: "auto" }}
+    />
+  );
+}
+
+/** Header lockup: mark + wordmark. */
+export function Logo({ tone = "light", className = "" }: { tone?: Tone; className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`} dir="ltr">
-      <LogoMark tone={tone} />
-      <span
-        className={`text-[1.0625rem] font-extrabold tracking-[0.14em] ${tone === "dark" ? "text-white" : "text-ink"}`}
-        style={{ fontFamily: "var(--font-manrope)" }}
-      >
-        GEDAMAK
-      </span>
+      <LogoMark size={tone === "dark" ? 30 : 40} tone={tone} />
+      <Wordmark tone={tone} height={19} />
     </span>
+  );
+}
+
+/** Full lockup with the tagline, for large brand moments. */
+export function LogoFull({ width = 260 }: { width?: number }) {
+  return (
+    <Image src="/brand/nawbet-logo.png" alt="NAWBET — La file d’attente intelligente" width={720} height={580} style={{ width, height: "auto" }} />
   );
 }

@@ -3,7 +3,7 @@
 import { Banknote, BellRing, Check, GraduationCap, HeartPulse, Headset, Landmark, Minus, Search, Ticket } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { LogoMark } from "@/components/brand/Logo";
+import { Wordmark } from "@/components/brand/Logo";
 import { ButtonLink } from "@/components/ui/Button";
 
 /* ── Problem → solution ─────────────────────────────────────────────── */
@@ -121,8 +121,7 @@ function FragTicket() {
   return (
     <div className="flex h-28 w-40 flex-col justify-between rounded-lg bg-forest p-3 text-white shadow-ticket" aria-hidden="true">
       <span className="inline-flex items-center gap-1.5" dir="ltr">
-        <LogoMark size={14} tone="dark" />
-        <span className="text-[0.5625rem] font-extrabold tracking-[0.18em]">GEDAMAK</span>
+        <Wordmark tone="dark" height={10} />
       </span>
       <span className="numeral text-5xl font-extrabold" dir="ltr">
         042

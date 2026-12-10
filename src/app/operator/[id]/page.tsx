@@ -178,7 +178,7 @@ export default function OperatorConsole() {
               loading={busy === "complete"}
               disabled={forbidden || !serving || busy !== null}
               icon={<CheckCheck className="size-[18px]" />}
-              className="!bg-gold !text-forest hover:!bg-[#d6b97c] disabled:!bg-white/10 disabled:!text-white/50"
+              className="!bg-gold !text-forest hover:!bg-[#22CDBB] disabled:!bg-white/10 disabled:!text-white/50"
             >
               {d.operator.complete}
               <kbd className="ms-1 hidden rounded bg-forest/10 px-1.5 text-[0.6875rem] font-bold sm:inline">T</kbd>

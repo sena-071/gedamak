@@ -1,32 +1,33 @@
 @import "tailwindcss";
 
 /*
- * GEDAMAK design tokens.
- * Palette: Mauritanian green worked as a technology palette — sage-white ground,
- * green-black ink, a deep forest surface for the ticket, emerald for action,
- * mint only on dark, gold only for "your turn".
+ * Design tokens — taken from the official NAWBET logo.
+ * Navy #122C47 (logo ticket and "NAW") for ink and dark surfaces; logo teal
+ * #0EB9A9 ("BET", clock, arrow) as the signal colour for "your turn"; a deeper
+ * teal #0A8276 for buttons so white text keeps AA contrast. Token names are
+ * kept stable: forest = navy surface, emerald = action teal, gold = signal teal.
  */
 @theme {
-  --color-canvas: #f4f7f3;
+  --color-canvas: #f3f6fa;
   --color-surface: #ffffff;
-  --color-surface-2: #eaf0eb;
-  --color-line: #d8e1da;
-  --color-line-strong: #b9c7bd;
+  --color-surface-2: #e9eef5;
+  --color-line: #d7dfea;
+  --color-line-strong: #b8c4d4;
 
-  --color-ink: #0d1f19;
-  --color-ink-2: #34463f;
-  --color-muted: #5b6c65;
+  --color-ink: #0f1f33;
+  --color-ink-2: #33445c;
+  --color-muted: #5b6a80;
 
-  --color-forest: #06402f;
-  --color-forest-2: #0a523d;
-  --color-forest-3: #0f6a4f;
-  --color-emerald: #047857;
-  --color-emerald-hover: #03664a;
-  --color-mint: #6ee7b7;
-  --color-mint-soft: #d1fae5;
-  --color-gold: #c8a96b;
-  --color-gold-soft: #f4ead6;
-  --color-gold-ink: #7d5f27;
+  --color-forest: #122c47;
+  --color-forest-2: #18385a;
+  --color-forest-3: #1f4670;
+  --color-emerald: #0a8276;
+  --color-emerald-hover: #08695f;
+  --color-mint: #3dd9c5;
+  --color-mint-soft: #d3f5f0;
+  --color-gold: #0eb9a9;
+  --color-gold-soft: #d3f5f0;
+  --color-gold-ink: #076b61;
 
   --color-danger: #b42318;
   --color-danger-soft: #fdecea;
@@ -61,10 +62,10 @@
   --radius-lg: 16px;
   --radius-xl: 22px;
 
-  --shadow-soft: 0 1px 0 rgb(6 64 47 / 0.04), 0 10px 30px -14px rgb(6 64 47 / 0.22);
-  --shadow-lift: 0 1px 0 rgb(6 64 47 / 0.05), 0 18px 40px -18px rgb(6 64 47 / 0.32);
-  --shadow-ticket: 0 2px 0 rgb(2 30 22 / 0.25), 0 30px 60px -28px rgb(2 30 22 / 0.55),
-    0 12px 24px -16px rgb(2 30 22 / 0.35);
+  --shadow-soft: 0 1px 0 rgb(18 44 71 / 0.04), 0 10px 30px -14px rgb(18 44 71 / 0.22);
+  --shadow-lift: 0 1px 0 rgb(18 44 71 / 0.05), 0 18px 40px -18px rgb(18 44 71 / 0.32);
+  --shadow-ticket: 0 2px 0 rgb(9 22 36 / 0.25), 0 30px 60px -28px rgb(9 22 36 / 0.55),
+    0 12px 24px -16px rgb(9 22 36 / 0.35);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
@@ -75,10 +76,10 @@
 @keyframes pulse-dot {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgb(110 231 183 / 0.55);
+    box-shadow: 0 0 0 0 rgb(61 217 197 / 0.55);
   }
   50% {
-    box-shadow: 0 0 0 6px rgb(110 231 183 / 0);
+    box-shadow: 0 0 0 6px rgb(61 217 197 / 0);
   }
 }
 

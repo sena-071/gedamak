@@ -5,7 +5,7 @@ import { ArrowRight, Check, Pause, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { LogoMark } from "@/components/brand/Logo";
+import { Wordmark } from "@/components/brand/Logo";
 import { ButtonLink, buttonClass } from "@/components/ui/Button";
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -109,12 +109,12 @@ function AheadTicket() {
       <div
         className={`on-dark relative overflow-hidden rounded-xl p-7 text-white shadow-ticket sm:p-8 ring-1 transition-[box-shadow] duration-700 ${
           turn ? "ring-gold/80" : "ring-white/10"
-        } bg-[linear-gradient(160deg,#0a523d_0%,#06402f_60%,#04382a_100%)]`}
+        } bg-[linear-gradient(160deg,#18385A_0%,#122C47_60%,#0D2238_100%)]`}
       >
         <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.07]" aria-hidden="true">
           <defs>
             <pattern id="hero-g" width="22" height="22" patternUnits="userSpaceOnUse">
-              <circle cx="11" cy="11" r="10" fill="none" stroke="#6EE7B7" strokeWidth=".6" />
+              <circle cx="11" cy="11" r="10" fill="none" stroke="#3DD9C5" strokeWidth=".6" />
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#hero-g)" />
@@ -122,8 +122,7 @@ function AheadTicket() {
 
         <div className="relative flex items-center justify-between">
           <span className="inline-flex items-center gap-2" dir="ltr">
-            <LogoMark size={22} tone="dark" />
-            <span className="text-xs font-extrabold tracking-[0.18em] text-white/90">GEDAMAK</span>
+            <Wordmark tone="dark" height={15} />
           </span>
           <button
             onClick={() => setPaused((p) => !p)}
@@ -143,7 +142,7 @@ function AheadTicket() {
                 <motion.span
                   key={`${n}`}
                   className={`numeral absolute inset-x-0 bottom-0 block text-[8.5rem] font-extrabold ${turn ? "text-gold" : "text-white"}`}
-                  initial={reduce ? false : { y: "70%", opacity: 0 }}
+                  initial={{ y: "70%", opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ duration: 0.6, ease }}
                 >

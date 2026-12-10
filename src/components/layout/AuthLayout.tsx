@@ -30,7 +30,7 @@ export function AuthLayout({ title, lead, children, footer }: { title: string; l
         <svg className="absolute -end-40 -top-40 size-[36rem] text-mint/[0.07]" viewBox="0 0 100 100">
           <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" strokeWidth="9" />
         </svg>
-        <LogoMark size={40} tone="dark" />
+        <LogoMark size={56} tone="dark" />
         <div className="relative">
           <p className="numeral text-[9rem] font-extrabold text-white/95" dir="ltr">
             042
