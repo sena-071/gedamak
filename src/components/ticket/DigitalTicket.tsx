@@ -27,6 +27,8 @@ export interface WalletTicketProps {
   /** Colour behind the card, used to cut the perforation notches. */
   ground?: string;
   footer?: ReactNode;
+  /** Drops the status message (for small stages such as the landing scene). */
+  compact?: boolean;
   className?: string;
 }
 
@@ -51,6 +53,7 @@ export function WalletTicket({
   size = "lg",
   ground = "var(--color-paper)",
   footer,
+  compact = false,
   className = "",
 }: WalletTicketProps) {
   const { d, num } = useI18n();
@@ -175,6 +178,7 @@ export function WalletTicket({
 
           {/* Status line */}
           <AnimatePresence mode="wait" initial={false}>
+            {!compact && (
             <motion.div
               key={`${status}-${queueStatus}-${ahead === 0}`}
               initial={{ opacity: 0, y: 6 }}
@@ -188,6 +192,7 @@ export function WalletTicket({
               {called && <p className="font-display text-lg font-semibold">{d.status.called}</p>}
               <p className={called ? "text-sm text-ink-2" : "text-sm"}>{message}</p>
             </motion.div>
+            )}
           </AnimatePresence>
 
           {/* Progress rail */}

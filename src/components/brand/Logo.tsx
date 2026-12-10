@@ -1,10 +1,9 @@
 import Image from "next/image";
 
 /**
- * Official NAWBET logo (public/brand), cut from the supplied artwork.
- * - nawbet-mark.png: ticket + clock + arrow
- * - nawbet-wordmark.png / -light.png: "NAWBET" for light / dark grounds
- * - nawbet-logo.png: full lockup with the tagline
+ * GEDAMAK identity: the official ticket-and-clock mark (public/brand, cut from
+ * the supplied artwork) with the name set in Alexandria, in the mark's navy
+ * and teal. The app name is GEDAMAK everywhere.
  */
 type Tone = "light" | "dark";
 
@@ -21,31 +20,27 @@ export function LogoMark({ size = 32, tone = "light" }: { size?: number; tone?: 
   );
 }
 
+/** "GEDAMAK" in type; `height` is the cap height in px. */
 export function Wordmark({ tone = "light", height = 18 }: { tone?: Tone; height?: number }) {
   return (
-    <Image
-      src={tone === "dark" ? "/brand/nawbet-wordmark-light.png" : "/brand/nawbet-wordmark.png"}
-      alt="NAWBET"
-      width={720}
-      height={120}
-      style={{ height, width: "auto" }}
-    />
-  );
-}
-
-/** Header lockup: mark + wordmark. */
-export function Logo({ tone = "light", className = "" }: { tone?: Tone; className?: string }) {
-  return (
-    <span className={`inline-flex items-center gap-2.5 ${className}`} dir="ltr">
-      <LogoMark size={tone === "dark" ? 30 : 40} tone={tone} />
-      <Wordmark tone={tone} height={19} />
+    <span
+      className="font-display inline-block font-bold leading-none tracking-[-0.02em]"
+      style={{ fontSize: Math.round(height * 1.36) }}
+      dir="ltr"
+      lang="fr"
+    >
+      <span className={tone === "dark" ? "text-white" : "text-navy"}>GEDA</span>
+      <span className={tone === "dark" ? "text-mint" : "text-teal-ink"}>MAK</span>
     </span>
   );
 }
 
-/** Full lockup with the tagline, for large brand moments. */
-export function LogoFull({ width = 260 }: { width?: number }) {
+/** Header lockup: mark + name. */
+export function Logo({ tone = "light", className = "" }: { tone?: Tone; className?: string }) {
   return (
-    <Image src="/brand/nawbet-logo.png" alt="NAWBET — La file d’attente intelligente" width={720} height={580} style={{ width, height: "auto" }} />
+    <span className={`inline-flex items-center gap-2.5 ${className}`} dir="ltr">
+      <LogoMark size={tone === "dark" ? 30 : 40} tone={tone} />
+      <Wordmark tone={tone} height={16} />
+    </span>
   );
 }

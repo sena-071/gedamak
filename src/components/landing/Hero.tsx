@@ -6,7 +6,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { ease } from "@/lib/motion";
-import { WalletTicket } from "@/components/ticket/DigitalTicket";
+import { Particles } from "@/components/three/Particles";
+import { HeroScene } from "./HeroScene";
 import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { RollingNumber } from "@/components/ui/RollingNumber";
@@ -71,6 +72,9 @@ export function Hero() {
   const lx = useSpring(useMotionValue(72), { stiffness: 40, damping: 20 });
   const ly = useSpring(useMotionValue(38), { stiffness: 40, damping: 20 });
   const light = useMotionTemplate`radial-gradient(48rem circle at ${lx}% ${ly}%, rgb(14 185 169 / 0.22), transparent 60%)`;
+  // Pointer position for the 3D scene, -0.5..0.5
+  const px = useMotionValue(0);
+  const py = useMotionValue(0);
 
   const words = d.landing.heroTitle.split(" ");
 
@@ -84,9 +88,16 @@ export function Hero() {
         const r = e.currentTarget.getBoundingClientRect();
         lx.set(55 + ((e.clientX - r.left) / r.width) * 30);
         ly.set(20 + ((e.clientY - r.top) / r.height) * 40);
+        px.set((e.clientX - r.left) / r.width - 0.5);
+        py.set((e.clientY - r.top) / r.height - 0.5);
+      }}
+      onPointerLeave={() => {
+        px.set(0);
+        py.set(0);
       }}
     >
-      <div aria-hidden="true" className="dot-field absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black,transparent_92%)]" />
+      <div aria-hidden="true" className="dot-field absolute inset-0 -z-10 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent_92%)]" />
+      <Particles paused={paused} className="-z-10" />
       <motion.div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: light }} />
       {/* The clock arc of the logo, drawn once on load */}
       <svg aria-hidden="true" viewBox="0 0 400 400" className="pointer-events-none absolute -end-40 -top-28 -z-10 size-[44rem] max-lg:-end-72 max-lg:top-40">
@@ -106,7 +117,7 @@ export function Hero() {
       </svg>
 
       <div className="wrap grid flex-1 gap-12 pb-10 pt-12 sm:pt-16 lg:grid-cols-12 lg:items-center lg:gap-8 lg:py-10">
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-6">
           <motion.p
             className="inline-flex items-center gap-2.5 text-sm font-medium text-mint"
             initial={{ opacity: 0, y: 8 }}
@@ -178,33 +189,10 @@ export function Hero() {
           </motion.p>
         </div>
 
-        {/* The floating ticket — an illustrative pass driven by the demo board below */}
-        <motion.div
-          className="lg:col-span-5"
-          initial={{ opacity: 0, y: 40, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 1.1, delay: 0.25, ease: ease.out }}
-        >
-          <motion.div
-            className="mx-auto w-full max-w-[25rem] lg:me-0"
-            animate={paused || reduce ? { y: 0 } : { y: [0, -10, 0] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <WalletTicket
-              number={`A-${pad(MINE)}`}
-              institution={d.landing.demoInstitution}
-              service={d.landing.demoService}
-              status={q.turn ? "called" : "waiting"}
-              ahead={q.ahead}
-              eta={q.ahead * 3}
-              current={`A-${pad(q.counters[q.calling])}`}
-              issuedAt="09:41"
-              live="live"
-              turnLine={q.myCounter ? d.landing.goTo(q.myCounter) : undefined}
-              ground="var(--color-night)"
-            />
-          </motion.div>
-        </motion.div>
+        {/* The product scene, in 3D */}
+        <div className="lg:col-span-6">
+          <HeroScene q={q} paused={paused || !!reduce} px={px} py={py} />
+        </div>
       </div>
 
       {/* Call board */}
