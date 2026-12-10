@@ -294,3 +294,38 @@ export function useTodayAll(enabled = true) {
     enabled ? [{ table: "queues" }] : [],
   );
 }
+
+export interface Desk {
+  services: Service[];
+  institutions: Record<string, Institution>;
+  queues: Queue[];
+  states: QueueState[];
+}
+
+/** The services a staff member is assigned to, with today's queues and their public state. */
+export function useStaffDesk(assignments: StaffAssignment[]) {
+  const key = assignments.length ? `desk-${assignments.map((a) => `${a.institution_id}:${a.service_id ?? "*"}`).sort().join(",")}` : null;
+  return useLive<Desk>(
+    key,
+    async () => {
+      const api = getApi();
+      const wholeInst = [...new Set(assignments.filter((a) => !a.service_id).map((a) => a.institution_id))];
+      const ids = [...new Set(assignments.filter((a) => a.service_id).map((a) => a.service_id!))];
+      const lists = await Promise.all([
+        ...wholeInst.map((institutionId) => api.listServices({ institutionId })),
+        ids.length ? api.listServices({ ids }) : Promise.resolve([] as Service[]),
+      ]);
+      const services = [...new Map(lists.flat().map((s) => [s.id, s])).values()];
+      const [institutions, queues] = await Promise.all([
+        api.listInstitutions(),
+        services.length ? api.listTodayQueues({ serviceIds: services.map((s) => s.id) }) : Promise.resolve([] as Queue[]),
+      ]);
+      const states = queues.length ? await api.getQueueStates(queues.map((q) => q.id)) : [];
+      return { services, institutions: Object.fromEntries(institutions.map((i) => [i.id, i])), queues, states };
+    },
+    (d) => [
+      ...[...new Set(assignments.map((a) => a.institution_id))].map((institutionId) => ({ table: "queues" as const, institutionId })),
+      ...(d?.queues ?? []).map((q) => ({ table: "queue_public_state" as const, queueId: q.id })),
+    ],
+  );
+}
