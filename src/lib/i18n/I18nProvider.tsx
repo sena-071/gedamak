@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import ar from "./ar";
 import en from "./en";
 import fr, { type Dict } from "./fr";
@@ -47,8 +48,25 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const lang = useSyncExternalStore(subscribeLang, readLang, () => "fr" as Lang);
 
   const setLang = useCallback((l: Lang) => {
-    currentLang = l;
-    langListeners.forEach((fn) => fn());
+    if (l === currentLang) return;
+    const apply = () => {
+      currentLang = l;
+      // Direction changes in the same frame as the text, so the snapshot is already mirrored.
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+      flushSync(() => langListeners.forEach((fn) => fn()));
+    };
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+    if (doc.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const root = document.documentElement;
+      root.classList.add("lang-swap");
+      doc
+        .startViewTransition(apply)
+        .finished.catch(() => {})
+        .finally(() => root.classList.remove("lang-swap"));
+    } else {
+      apply();
+    }
     try {
       localStorage.setItem(LANG_KEY, l);
     } catch {

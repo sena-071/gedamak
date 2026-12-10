@@ -13,6 +13,7 @@ import { ease } from "@/lib/motion";
 import { Logo } from "@/components/brand/Logo";
 import { Spinner } from "@/components/ui/Spinner";
 import { LangSwitch } from "./LangSwitch";
+import { RouteTransition } from "@/components/motion/RouteTransition";
 
 interface NavItem {
   href: string;
@@ -104,14 +105,7 @@ function Shell({ children }: { children: ReactNode }) {
       </header>
 
       <main id="main" className="flex-1 pb-28 md:pb-16">
-        <motion.div
-          key={path}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: ease.out }}
-        >
-          {children}
-        </motion.div>
+        <RouteTransition id={path}>{children}</RouteTransition>
       </main>
 
       {/* Mobile tab bar */}

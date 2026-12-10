@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Building2, Search } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, ViewTransition } from "react";
 import type { InstitutionCategory, Ticket } from "@/lib/api";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { useAppData } from "@/lib/hooks/appData";
@@ -155,11 +155,18 @@ export default function HomePage() {
                     >
                       <Link
                         href={`/app/institutions/${inst.id}`}
+                        transitionTypes={["nav-forward"]}
                         className="group flex items-center gap-4 rounded-lg bg-surface p-4 ring-1 ring-line transition-[box-shadow,transform] duration-300 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:shadow-card hover:ring-ink/15 sm:p-5"
                       >
-                        <CategoryMark category={inst.category} />
+                        <ViewTransition name={`inst-mark-${inst.id}`} share="morph" default="none">
+                          <CategoryMark category={inst.category} />
+                        </ViewTransition>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate font-display text-lg font-semibold">{nameOf(lang, inst)}</p>
+                          <p className="truncate font-display text-lg font-semibold">
+                            <ViewTransition name={`inst-name-${inst.id}`} share="morph" default="none">
+                              <span className="inline-block max-w-full truncate align-top">{nameOf(lang, inst)}</span>
+                            </ViewTransition>
+                          </p>
                           <p className="mt-0.5 truncate text-sm text-muted">
                             {d.categories[inst.category]} · {d.home.services(svcCount)}
                           </p>
@@ -194,7 +201,7 @@ function ActiveTicket({ ticket }: { ticket: Ticket }) {
   const p = pos.data;
   return (
     <div>
-      <Link href={`/app/tickets/${ticket.id}`} className="block rounded-xl transition-transform duration-300 ease-[var(--ease-out)] hover:-translate-y-0.5" aria-label={`${d.home.openTicket} ${ticket.display_number}`}>
+      <Link href={`/app/tickets/${ticket.id}`} transitionTypes={["nav-forward"]} className="block rounded-xl transition-transform duration-300 ease-[var(--ease-out)] hover:-translate-y-0.5" aria-label={`${d.home.openTicket} ${ticket.display_number}`}>
         <WalletTicket
           size="md"
           number={ticket.display_number}
@@ -209,7 +216,7 @@ function ActiveTicket({ ticket }: { ticket: Ticket }) {
           live={pos.channel}
         />
       </Link>
-      <ButtonLink href={`/app/tickets/${ticket.id}`} variant="ghost" size="sm" className="mt-3" trailing={<ArrowRight className="size-4" aria-hidden="true" />}>
+      <ButtonLink href={`/app/tickets/${ticket.id}`} transitionTypes={["nav-forward"]} variant="ghost" size="sm" className="mt-3" trailing={<ArrowRight className="size-4" aria-hidden="true" />}>
         {d.home.openTicket}
       </ButtonLink>
     </div>

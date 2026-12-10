@@ -68,7 +68,7 @@ function Group({ title, list }: { title: string; list: Ticket[] }) {
               transition={{ duration: 0.35, ease: ease.out, delay: Math.min(i, 10) * 0.03 }}
               className="border-b border-line last:border-0"
             >
-              <Link href={`/app/tickets/${t.id}`} className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-paper sm:px-5">
+              <Link href={`/app/tickets/${t.id}`} transitionTypes={["nav-forward"]} className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-paper sm:px-5">
                 <span
                   className={`numeral grid h-12 min-w-[4.75rem] place-items-center rounded-[12px] px-2 text-lg  ${
                     live ? "bg-navy text-mint" : "bg-sand text-ink-2"

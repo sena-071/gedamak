@@ -6,6 +6,7 @@ import { AuthProvider } from "@/lib/auth/AuthProvider";
 import { I18nProvider } from "@/lib/i18n/I18nProvider";
 import { ToastProvider } from "@/components/ui/Toast";
 import { DemoBanner } from "@/components/layout/DemoBanner";
+import { SectionTransition } from "@/components/motion/RouteTransition";
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
@@ -14,7 +15,7 @@ export function Providers({ children }: { children: ReactNode }) {
         <AuthProvider>
           <ToastProvider>
             <DemoBanner />
-            {children}
+            <SectionTransition>{children}</SectionTransition>
           </ToastProvider>
         </AuthProvider>
       </I18nProvider>

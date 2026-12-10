@@ -100,6 +100,7 @@
   --shadow-glow: 0 0 0 1px rgb(0 223 219 / 0.35), 0 10px 40px -12px rgb(0 223 219 / 0.55), 0 4px 24px -8px rgb(22 139 255 / 0.5);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   --animate-pulse-dot: pulse-dot 2.4s var(--ease-in-out) infinite;
@@ -438,5 +439,88 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ───────────── Page transitions (React <ViewTransition>, see RouteTransition) ───────────── */
+::view-transition {
+  pointer-events: none; /* clicks during a transition reach the live page */
+}
+/* Untyped navigation: the old page lets go quickly, the new one settles in. */
+::view-transition-old(.page) {
+  animation: 160ms var(--ease-in) both vt-out;
+}
+::view-transition-new(.page) {
+  animation: 440ms var(--ease-out) 90ms both vt-in;
+}
+/* Forward goes with the reading direction, back against it; mirrored in Arabic. */
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back),
+::view-transition-old(.ticket-issue) {
+  animation: 170ms var(--ease-in) both vt-slide-out;
+}
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  animation: 440ms var(--ease-out) 70ms both vt-slide-in;
+}
+::view-transition-old(.nav-forward) { --vt-x: -44px; }
+::view-transition-new(.nav-forward) { --vt-x: 44px; }
+::view-transition-old(.nav-back) { --vt-x: 44px; }
+::view-transition-new(.nav-back) { --vt-x: -44px; }
+:root[dir="rtl"]::view-transition-old(.nav-forward) { --vt-x: 44px; }
+:root[dir="rtl"]::view-transition-new(.nav-forward) { --vt-x: -44px; }
+:root[dir="rtl"]::view-transition-old(.nav-back) { --vt-x: -44px; }
+:root[dir="rtl"]::view-transition-new(.nav-back) { --vt-x: 44px; }
+::view-transition-old(.ticket-issue) { --vt-x: 0px; }
+/* A confirmed ticket rises into place. */
+::view-transition-new(.ticket-issue) {
+  animation: 620ms var(--ease-out) 60ms both vt-rise;
+}
+/* Shared elements (an institution's name and mark) travel between pages. */
+::view-transition-group(.morph) {
+  animation-duration: 480ms;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: vt-via-blur;
+}
+/* Language swap: one soft crossfade while the page changes script and direction. */
+:root.lang-swap::view-transition-old(root) {
+  animation: 200ms var(--ease-in) both vt-lang-out;
+}
+:root.lang-swap::view-transition-new(root) {
+  animation: 380ms var(--ease-out) 60ms both vt-lang-in;
+}
+@keyframes vt-out {
+  to { opacity: 0; transform: translateY(-6px); filter: blur(2px); }
+}
+@keyframes vt-in {
+  from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+}
+@keyframes vt-slide-out {
+  to { opacity: 0; translate: var(--vt-x) 0; }
+}
+@keyframes vt-slide-in {
+  from { opacity: 0; translate: var(--vt-x) 0; }
+}
+@keyframes vt-rise {
+  from { opacity: 0; transform: translateY(48px) scale(0.965); filter: blur(6px); }
+}
+@keyframes vt-via-blur {
+  40% { filter: blur(2px); }
+}
+@keyframes vt-lang-out {
+  to { opacity: 0; filter: blur(5px); }
+}
+@keyframes vt-lang-in {
+  from { opacity: 0; filter: blur(5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Info, Layers } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, ViewTransition } from "react";
 import { getApi, toApiError, type ApiError, type Service, type Ticket } from "@/lib/api";
 import { useAppData } from "@/lib/hooks/appData";
 import { isActive, useCatalog, useInstitutionToday } from "@/lib/hooks/live";
@@ -52,7 +52,7 @@ export default function InstitutionPage() {
       setPrinted({ ticket, service: s });
       toast(d.institution.created(ticket.display_number));
       void mine.reload();
-      setTimeout(() => router.push(`/app/tickets/${ticket.id}`), 1700);
+      setTimeout(() => router.push(`/app/tickets/${ticket.id}`, { transitionTypes: ["ticket-issue"] }), 1700);
     } catch (e) {
       setError(toApiError(e));
       void today.reload();
@@ -65,6 +65,7 @@ export default function InstitutionPage() {
       <PageHead
         back={<BackLink href="/app" label={d.common.back} />}
         title={inst ? nameOf(lang, inst) : catalog.loading ? "…" : d.errors.notFound}
+        shared={inst ? `inst-name-${inst.id}` : undefined}
         lead={
           inst ? (
             <span className="inline-flex items-center gap-2">
@@ -73,7 +74,13 @@ export default function InstitutionPage() {
             </span>
           ) : undefined
         }
-        aside={inst ? <CategoryMark category={inst.category} /> : undefined}
+        aside={
+          inst ? (
+            <ViewTransition name={`inst-mark-${inst.id}`} share="morph" default="none">
+              <CategoryMark category={inst.category} />
+            </ViewTransition>
+          ) : undefined
+        }
       />
 
       {error && (

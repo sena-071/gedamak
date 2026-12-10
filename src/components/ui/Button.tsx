@@ -85,6 +85,7 @@ export function ButtonLink({
   icon,
   trailing,
   children,
+  transitionTypes,
 }: {
   href: string;
   variant?: Variant;
@@ -93,9 +94,11 @@ export function ButtonLink({
   icon?: ReactNode;
   trailing?: ReactNode;
   children: ReactNode;
+  /** View transition types for this navigation (see RouteTransition). */
+  transitionTypes?: string[];
 }) {
   return (
-    <Link href={href} className={buttonClass(variant, size, className)}>
+    <Link href={href} transitionTypes={transitionTypes} className={buttonClass(variant, size, className)}>
       {icon}
       {children}
       {trailing && <Trail>{trailing}</Trail>}

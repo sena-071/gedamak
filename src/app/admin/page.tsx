@@ -210,7 +210,7 @@ function Dashboard({ instId, data, reload }: { instId: string; data: Live; reloa
                           {svc.ticket_prefix}
                         </span>
                         {queue ? (
-                          <Link href={`/operator/${queue.id}`} className="link-draw font-medium">
+                          <Link href={`/operator/${queue.id}`} transitionTypes={["nav-forward"]} className="link-draw font-medium">
                             {nameOf(lang, svc)}
                           </Link>
                         ) : (

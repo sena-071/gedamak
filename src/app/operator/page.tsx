@@ -38,7 +38,7 @@ export default function OperatorHome() {
     setError(null);
     try {
       const q = await getApi().dailyQueue(s.id);
-      router.push(`/operator/${q.id}`);
+      router.push(`/operator/${q.id}`, { transitionTypes: ["nav-forward"] });
     } catch (e) {
       setError(toApiError(e));
       setBusy(null);

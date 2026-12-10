@@ -27,9 +27,17 @@ type Targets<T> = WatchTarget[] | ((data: T | null) => WatchTarget[]);
  * after a relevant row change or app resume, and discard superseded responses
  * so a slow reply can never roll the screen back.
  */
-function useLive<T>(key: string | null, load: () => Promise<T>, targets: Targets<T> = []) {
-  const [data, setData] = useState<T | null>(null);
-  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+/**
+ * Last good value of public reads that are the same for every visitor (the
+ * catalog). A page mounted by client navigation shows it at once while its own
+ * fresh read runs, so the destination renders in the navigation's commit and
+ * shared elements can travel. User data is never kept here.
+ */
+const publicMemo = new Map<string, unknown>();
+
+function useLive<T>(key: string | null, load: () => Promise<T>, targets: Targets<T> = [], remember = false) {
+  const [data, setData] = useState<T | null>(() => (remember && key ? ((publicMemo.get(key) as T | undefined) ?? null) : null));
+  const [loadedKey, setLoadedKey] = useState<string | null>(() => (remember && key && publicMemo.has(key) ? key : null));
   const [error, setError] = useState<ApiError | null>(null);
   const [channel, setChannel] = useState<ChannelState>("connecting");
   const loadRef = useRef(load);
@@ -48,13 +56,14 @@ function useLive<T>(key: string | null, load: () => Promise<T>, targets: Targets
       if (request !== gen.current) return;
       setData(value);
       setError(null);
+      if (remember) publicMemo.set(key, value);
     } catch (e) {
       if (request !== gen.current) return;
       setError(toApiError(e));
     } finally {
       if (request === gen.current) setLoadedKey(key);
     }
-  }, [key]);
+  }, [key, remember]);
 
   // First read, and a fresh read whenever the key changes.
   useEffect(() => {
@@ -126,7 +135,7 @@ export function useCatalog() {
     const api = getApi();
     const [institutions, services] = await Promise.all([api.listInstitutions(), api.listServices()]);
     return { institutions, services };
-  });
+  }, [], true);
 }
 
 /** Public counts for today's queues of one institution (reads only; creates nothing). */
