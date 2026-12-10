@@ -52,7 +52,8 @@ export default function InstitutionPage() {
       setPrinted({ ticket, service: s });
       toast(d.institution.created(ticket.display_number));
       void mine.reload();
-      setTimeout(() => router.push(`/app/tickets/${ticket.id}`, { transitionTypes: ["ticket-issue"] }), 1700);
+      // Only reached once the backend has returned the ticket: the reveal plays, then its page rises into place.
+      setTimeout(() => router.push(`/app/tickets/${ticket.id}`, { transitionTypes: ["ticket-issue"] }), 2400);
     } catch (e) {
       setError(toApiError(e));
       void today.reload();
@@ -183,36 +184,65 @@ export default function InstitutionPage() {
 
 /** Ticket generation: the new ticket prints out of a dispenser slot. */
 function PrintOverlay({ ticket, service, institution }: { ticket: Ticket; service: Service; institution: string }) {
-  const { lang, time } = useI18n();
+  const { d, lang, time } = useI18n();
   const reduce = useReducedMotion();
   return (
     <motion.div
-      className="fixed inset-0 z-[60] grid place-items-center bg-night/70 p-6 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] grid place-items-center bg-night/75 p-6 backdrop-blur-md"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       role="status"
       aria-live="assertive"
     >
-      <div className="w-full max-w-sm">
-        <div className="relative z-10 mx-2 h-4 rounded-full bg-[#020a16] shadow-[inset_0_3px_6px_rgb(0_0_0/0.6)] ring-1 ring-white/10" aria-hidden="true" />
+      <div aria-hidden="true" className="glow-breathe pointer-events-none absolute left-1/2 top-1/2 size-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(0_223_219/0.16),transparent)]" />
+      <div className="relative w-full max-w-sm">
+        {/* the slot the pass comes out of */}
+        <div className="relative z-10 mx-2 h-4 rounded-full bg-[#020a16] shadow-[inset_0_3px_6px_rgb(0_0_0/0.6),0_0_24px_-6px_rgb(0_223_219/0.6)] ring-1 ring-white/10" aria-hidden="true" />
         <div className="-mt-2 overflow-hidden px-4 pb-10">
           <motion.div
             initial={reduce ? { opacity: 0 } : { y: "-102%" }}
             animate={reduce ? { opacity: 1 } : { y: "0%" }}
-            transition={{ duration: 1.25, ease: ease.out, delay: 0.1 }}
+            transition={{ duration: 1.15, ease: ease.out, delay: 0.1 }}
           >
-            <WalletTicket
-              size="md"
-              number={ticket.display_number}
-              service={nameOf(lang, service)}
-              institution={institution}
-              status={ticket.status}
-              issuedAt={time(ticket.created_at)}
-              ground="transparent"
-            />
+            {/* then it settles, hinged at the slot, like a pass dropping into the hand */}
+            <motion.div
+              style={{ transformPerspective: 900, transformOrigin: "50% 0%" }}
+              initial={reduce ? false : { rotateX: 20, scale: 0.97 }}
+              animate={{ rotateX: 0, scale: 1 }}
+              transition={{ type: "spring", stiffness: 150, damping: 13, delay: 0.95 }}
+            >
+              <WalletTicket
+                size="md"
+                reveal
+                number={ticket.display_number}
+                service={nameOf(lang, service)}
+                institution={institution}
+                status={ticket.status}
+                issuedAt={time(ticket.created_at)}
+                ground="transparent"
+              />
+            </motion.div>
           </motion.div>
         </div>
+        <motion.p
+          className="-mt-4 flex items-center justify-center gap-2.5 text-sm text-ink"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: ease.out, delay: reduce ? 0.2 : 1.55 }}
+        >
+          <span className="grid size-6 place-items-center rounded-full bg-teal/15 ring-1 ring-teal/40">
+            <svg viewBox="0 0 24 24" className="size-3.5 text-teal" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <motion.path
+                d="M5 12.5l4.5 4.5L19 7.5"
+                initial={reduce ? false : { pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 0.45, ease: ease.out, delay: 1.7 }}
+              />
+            </svg>
+          </span>
+          {d.landing.issuedNote(ticket.display_number)}
+        </motion.p>
       </div>
     </motion.div>
   );

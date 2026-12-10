@@ -29,10 +29,35 @@ export interface WalletTicketProps {
   footer?: ReactNode;
   /** Drops the status message (for small stages such as the landing scene). */
   compact?: boolean;
+  /** The number arrives a beat after the pass (used when a ticket has just been issued). */
+  reveal?: boolean;
   className?: string;
 }
 
 const STEPS = ["waiting", "called", "serving", "completed"] as const;
+
+/** Seven visible states: the six ticket statuses, plus "approaching" when you are next. */
+type Tone = TicketStatus | "approaching";
+
+const PLATE: Record<Tone, string> = {
+  waiting: "linear-gradient(158deg, #1b4f9e 0%, #123d80 34%, #081c38 78%, #061730 100%)",
+  approaching: "linear-gradient(158deg, #2a7cf0 0%, #1756b8 32%, #0b2a5c 76%, #061730 100%)",
+  called: "linear-gradient(158deg, #00b8c4 0%, #0d7fb0 34%, #123d80 78%, #081c38 100%)",
+  serving: "linear-gradient(158deg, #0b8794 0%, #0b5878 34%, #0b2f5c 78%, #061730 100%)",
+  completed: "linear-gradient(158deg, #223f6c 0%, #172f55 42%, #0c1d38 100%)",
+  skipped: "linear-gradient(158deg, #4a3a3c 0%, #2c2b41 42%, #111a30 100%)",
+  cancelled: "linear-gradient(158deg, #2a2f45 0%, #1a2035 45%, #0d1528 100%)",
+};
+
+const CHIP: Record<Tone, string> = {
+  waiting: "bg-white/10 text-white/85 ring-white/15",
+  approaching: "bg-electric/30 text-white ring-electric/60 shadow-[0_0_18px_-4px_rgb(22_139_255/0.9)]",
+  called: "bg-white text-night ring-white",
+  serving: "bg-teal/15 text-teal-deep ring-teal/45",
+  completed: "bg-white/10 text-mint ring-mint/30",
+  skipped: "bg-warning/15 text-warning ring-warning/35",
+  cancelled: "bg-danger/15 text-danger ring-danger/35",
+};
 
 /**
  * The GEDAMAK ticket: a wallet pass in midnight navy with a printed stub.
@@ -54,6 +79,7 @@ export function WalletTicket({
   ground = "var(--color-paper)",
   footer,
   compact = false,
+  reveal = false,
   className = "",
 }: WalletTicketProps) {
   const { d, num } = useI18n();
@@ -64,6 +90,8 @@ export function WalletTicket({
 
   const called = status === "called";
   const terminal = status === "completed" || status === "cancelled" || status === "skipped";
+  const tone: Tone = status === "waiting" && queueStatus === "open" && ahead != null && ahead <= 1 ? "approaching" : status;
+  const active = !terminal;
   const stepIndex = status === "skipped" || status === "cancelled" ? -1 : STEPS.indexOf(status as (typeof STEPS)[number]);
   const lg = size === "lg";
 
@@ -95,14 +123,9 @@ export function WalletTicket({
         style={{ transform: "rotate(-2.2deg)" }}
       />
       <motion.article
-        className={`on-dark relative isolate overflow-hidden rounded-xl text-white shadow-float transition-[background] duration-700 ${
-          terminal ? "grayscale-[0.35]" : ""
-        }`}
-        style={{
-          background: called
-            ? "linear-gradient(158deg, #00b8c4 0%, #0d7fb0 34%, #123d80 78%, #081c38 100%)"
-            : "linear-gradient(158deg, #1b4f9e 0%, #123d80 34%, #081c38 78%, #061730 100%)",
-        }}
+        data-tone={tone}
+        className="on-dark relative isolate overflow-hidden rounded-xl text-white shadow-float transition-[background] duration-700"
+        style={{ background: PLATE[tone] }}
         onPointerMove={(e) => {
           if (reduce || e.pointerType !== "mouse") return;
           const r = e.currentTarget.getBoundingClientRect();
@@ -114,6 +137,9 @@ export function WalletTicket({
         aria-label={`${d.ticket.number} ${number} — ${d.status[status]}`}
       >
         <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: glow }} />
+        {/* Holographic foil on live passes: it drifts across, like the security band of a wallet pass */}
+        {active && <span aria-hidden="true" className="holo-foil pointer-events-none absolute inset-0" />}
+        {tone === "skipped" && <span aria-hidden="true" className="absolute inset-y-0 start-0 w-1 bg-warning/70" />}
         {/* Fine guilloché lines, the security print of a real ticket */}
         <svg aria-hidden="true" className="pointer-events-none absolute -end-16 -top-16 size-64 opacity-[0.07]" viewBox="0 0 200 200">
           {Array.from({ length: 9 }, (_, i) => (
@@ -124,7 +150,21 @@ export function WalletTicket({
         <div className={`@container ${lg ? "px-6 pt-6 sm:px-7" : "px-5 pt-5"}`}>
           <div className="flex items-center justify-between gap-3">
             <Wordmark tone="dark" height={lg ? 15 : 13} />
-            {live && <LiveIndicator state={live} tone="dark" />}
+            <div className="flex min-w-0 items-center gap-2">
+              {live && active && <LiveIndicator state={live} tone="dark" />}
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span
+                  key={tone}
+                  className={`truncate rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${CHIP[tone]}`}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: 0.3, ease: ease.out }}
+                >
+                  {tone === "approaching" ? d.landing.nextUp : d.status[status]}
+                </motion.span>
+              </AnimatePresence>
+            </div>
           </div>
           <p className="mt-5 truncate text-sm text-white/65">
             {institution ? `${institution} · ` : ""}
@@ -132,10 +172,20 @@ export function WalletTicket({
           </p>
 
           <div className="mt-1 flex items-end justify-between gap-4">
-            <div className="min-w-0">
+            <motion.div
+              className="min-w-0"
+              initial={reveal && !reduce ? { opacity: 0, filter: "blur(12px)", y: 10 } : false}
+              animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+              transition={{ duration: 0.7, ease: ease.out, delay: reveal ? 1.15 : 0 }}
+            >
               <span className="sr-only">{d.ticket.number}</span>
-              <RollingNumber value={number} className={`numeral block whitespace-nowrap  leading-[1.05] ${lg ? "text-[clamp(3rem,20cqw,6.5rem)]" : "text-[clamp(2.5rem,17cqw,3.5rem)]"}`} />
-            </div>
+              <RollingNumber
+                value={number}
+                className={`numeral block whitespace-nowrap leading-[1.05] transition-opacity duration-500 ${lg ? "text-[clamp(3rem,20cqw,6.5rem)]" : "text-[clamp(2.5rem,17cqw,3.5rem)]"} ${
+                  status === "cancelled" ? "line-through decoration-danger/70 decoration-[3px] opacity-55" : status === "skipped" ? "opacity-70" : ""
+                }`}
+              />
+            </motion.div>
             <AnimatePresence mode="popLayout" initial={false}>
               {status === "waiting" && ahead != null && (
                 <motion.div
@@ -146,7 +196,12 @@ export function WalletTicket({
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.3, ease: ease.out }}
                 >
-                  <RollingNumber value={num(ahead)} className={`numeral  text-mint ${lg ? "text-4xl" : "text-3xl"}`} />
+                  <span className="relative inline-grid">
+                    {tone === "approaching" && !reduce && (
+                      <span aria-hidden="true" className="ring-pulse absolute -inset-2 rounded-full border border-mint/60" />
+                    )}
+                    <RollingNumber value={num(ahead)} className={`numeral text-mint ${lg ? "text-4xl" : "text-3xl"}`} />
+                  </span>
                   <div className="mt-1 text-xs text-white/60">{d.ticket.ahead}</div>
                 </motion.div>
               )}
@@ -190,7 +245,7 @@ export function WalletTicket({
               }`}
             >
               {called && <p className="font-display text-lg font-semibold">{d.status.called}</p>}
-              <p className={called ? "text-sm text-ink-2" : "text-sm"}>{message}</p>
+              <p className={called ? "text-sm text-[#1f3557]" : "text-sm"}>{message}</p>
             </motion.div>
             )}
           </AnimatePresence>
@@ -201,7 +256,8 @@ export function WalletTicket({
               const done = stepIndex >= i;
               return (
                 <li key={s} className="min-w-0">
-                  <div className="h-1.5 overflow-hidden rounded-full bg-white/12">
+                  <div className="relative h-1.5 overflow-hidden rounded-full bg-white/12">
+                    {status === "serving" && i === 2 && <span aria-hidden="true" className="serving-sheen absolute inset-0 z-10" />}
                     <motion.div
                       className={`h-full origin-[var(--o)] rounded-full ${called && i === 1 ? "bg-white" : "bg-teal"} [--o:left] rtl:[--o:right]`}
                       initial={false}
