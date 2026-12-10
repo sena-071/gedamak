@@ -154,6 +154,7 @@ const fr = {
     emailTaken: "Un compte existe déjà avec cette adresse.",
     weakPassword: "Mot de passe trop faible. Utilisez au moins 8 caractères.",
     emailNotConfirmed: "Confirmez votre adresse e-mail avant de vous connecter.",
+    backendMissing: "Le service GEDAMAK n’est pas encore disponible sur ce serveur. Réessayez dans quelques minutes.",
     network: "Connexion impossible. Vérifiez votre réseau et réessayez.",
     unknown: "Une erreur est survenue. Réessayez.",
   } satisfies Record<ErrorKind, string>,

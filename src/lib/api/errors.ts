@@ -9,6 +9,7 @@ export type ErrorKind =
   | "weakPassword"
   | "emailNotConfirmed"
   | "network"
+  | "backendMissing" // table or RPC not deployed on this Supabase project yet
   | "unknown";
 
 export class ApiError extends Error {
@@ -43,6 +44,11 @@ function classify(code: string, message: string): ErrorKind {
       return "emailNotConfirmed";
     case "network":
       return "network";
+    case "PGRST205": // table not found in schema cache
+    case "PGRST202": // function not found in schema cache
+    case "42P01": // undefined_table
+    case "42883": // undefined_function
+      return "backendMissing";
   }
   const m = message.toLowerCase();
   if (m.includes("invalid login")) return "invalidCredentials";
