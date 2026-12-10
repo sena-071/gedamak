@@ -5,7 +5,7 @@ import { useId } from "react";
 import { useI18n, type Lang } from "@/lib/i18n/I18nProvider";
 
 const opts: { id: Lang; label: string; name: string }[] = [
-  { id: "ar", label: "ع", name: "العربية" },
+  { id: "ar", label: "عربي", name: "العربية" },
   { id: "fr", label: "FR", name: "Français" },
 ];
 
@@ -34,7 +34,7 @@ export function LangSwitch({ tone = "light" }: { tone?: "light" | "dark" }) {
             onClick={() => setLang(o.id)}
             className={`relative z-10 h-9 min-w-11 rounded-full px-3 text-sm font-semibold transition-colors duration-300 ${
               on ? "text-night" : tone === "dark" ? "text-white/70 hover:text-white" : "text-muted hover:text-ink"
-            } ${o.id === "ar" ? "font-display text-base" : ""}`}
+            } ${o.id === "ar" ? "font-display" : ""}`}
           >
             {on && (
               <motion.span

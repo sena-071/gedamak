@@ -118,7 +118,7 @@ export function WalletTicket({
           ))}
         </svg>
 
-        <div className={lg ? "px-6 pt-6 sm:px-7" : "px-5 pt-5"}>
+        <div className={`@container ${lg ? "px-6 pt-6 sm:px-7" : "px-5 pt-5"}`}>
           <div className="flex items-center justify-between gap-3">
             <Wordmark tone="dark" height={lg ? 15 : 13} />
             {live && <LiveIndicator state={live} tone="dark" />}
@@ -131,7 +131,7 @@ export function WalletTicket({
           <div className="mt-1 flex items-end justify-between gap-4">
             <div className="min-w-0">
               <span className="sr-only">{d.ticket.number}</span>
-              <RollingNumber value={number} className={`numeral font-bold ${lg ? "text-[clamp(4.25rem,15vw,6.5rem)]" : "text-[3.5rem]"}`} />
+              <RollingNumber value={number} className={`numeral block whitespace-nowrap font-bold leading-[1.05] ${lg ? "text-[clamp(3rem,20cqw,6.5rem)]" : "text-[clamp(2.5rem,17cqw,3.5rem)]"}`} />
             </div>
             <AnimatePresence mode="popLayout" initial={false}>
               {status === "waiting" && ahead != null && (

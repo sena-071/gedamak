@@ -75,8 +75,8 @@ export function Problem() {
                 <motion.span
                   key={i}
                   className={`aspect-square rounded-[5px] ${empty.has(i) ? "bg-sand" : "bg-navy"}`}
-                  initial={reduce ? false : { opacity: 0.12, scale: 0.6 }}
-                  animate={inView ? { opacity: empty.has(i) ? 1 : 0.85 - (i % 10) * 0.035, scale: 1 } : undefined}
+                  initial={{ opacity: 0.12, scale: 0.6 }}
+                  animate={inView || reduce ? { opacity: empty.has(i) ? 1 : 0.85 - (i % 10) * 0.035, scale: 1 } : undefined}
                   transition={{ duration: 0.4, ease: ease.out, delay: 0.2 + ((i * 37) % 60) * 0.018 }}
                 />
               ))}
@@ -84,8 +84,8 @@ export function Problem() {
             <div className="mt-6 h-2 overflow-hidden rounded-full bg-sand">
               <motion.div
                 className="hatch h-full rounded-full bg-[#d7d2c4]"
-                initial={reduce ? false : { width: "6%" }}
-                animate={inView ? { width: "100%" } : undefined}
+                initial={{ width: "6%" }}
+                animate={inView || reduce ? { width: "100%" } : undefined}
                 transition={{ duration: 2.4, ease: ease.inOut, delay: 0.3 }}
               />
             </div>
@@ -135,8 +135,8 @@ function Track({ dark, items, sum, minutes, total, inView, label }: { dark?: boo
           <motion.li
             key={it.h}
             className="relative grid grid-cols-[2.6rem_1fr] items-baseline gap-5"
-            initial={reduce ? false : { opacity: 0, y: 8 }}
-            animate={inView ? { opacity: 1, y: 0 } : undefined}
+            initial={{ opacity: 0, y: 8 }}
+            animate={inView || reduce ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.5, ease: ease.out, delay: 0.15 + i * 0.12 + (dark ? 0.2 : 0) }}
           >
             <span className={`tnum text-sm ${dark ? "text-white/60" : "text-muted"}`}>{it.h}</span>
@@ -157,10 +157,9 @@ function Track({ dark, items, sum, minutes, total, inView, label }: { dark?: boo
         <div className={`mt-4 h-3 overflow-hidden rounded-full ${dark ? "bg-white/10" : "bg-sand"}`} aria-hidden="true">
           <motion.div
             className={`h-full rounded-full ${dark ? "bg-teal" : "hatch bg-[#d7d2c4]"}`}
-            initial={reduce ? false : { width: "0%" }}
-            animate={inView ? { width: `${(minutes / total) * 100}%` } : undefined}
+            initial={{ width: "0%" }}
+            animate={inView || reduce ? { width: `${(minutes / total) * 100}%` } : undefined}
             transition={{ duration: 1.4, ease: ease.out, delay: 0.6 }}
-            style={reduce ? { width: `${(minutes / total) * 100}%` } : undefined}
           />
         </div>
       </div>
@@ -294,14 +293,13 @@ function MiniTicket({ called = false, ahead = 3 }: { called?: boolean; ahead?: n
 }
 
 function ScreenTicket() {
-  const reduce = useReducedMotion();
   return (
     <div className="px-3.5 pt-3">
       {/* The dispenser slot the ticket prints out of */}
       <div className="relative z-10 h-3 rounded-full bg-night/90 shadow-[inset_0_2px_4px_rgb(0_0_0/0.5)]" aria-hidden="true" />
       <div className="-mt-1.5 overflow-hidden px-1.5 pb-6">
         <motion.div
-          initial={reduce ? false : { y: "-105%" }}
+          initial={{ y: "-105%" }}
           animate={{ y: "0%" }}
           transition={{ duration: 1.2, ease: ease.out, delay: 0.15 }}
         >
@@ -314,7 +312,6 @@ function ScreenTicket() {
 
 function ScreenFollow({ called = false }: { called?: boolean }) {
   const { d } = useI18n();
-  const reduce = useReducedMotion();
   const [ahead, setAhead] = useState(3);
   return (
     <div className="flex h-full flex-col px-3.5 pt-3">
@@ -331,7 +328,7 @@ function ScreenFollow({ called = false }: { called?: boolean }) {
       {called && (
         <motion.div
           className="mt-4 flex items-center gap-2 rounded-[12px] bg-teal/12 p-3 text-xs font-semibold text-teal-deep"
-          initial={reduce ? false : { opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.3, ease: ease.out }}
         >
@@ -546,8 +543,8 @@ export function Showcase() {
             <motion.div
               key={i}
               className={`w-[16.5rem] shrink-0 snap-center md:w-auto ${i === 1 ? "md:-translate-y-10" : ""}`}
-              initial={reduce ? false : { opacity: 0, y: 60 }}
-              animate={inView ? { opacity: 1, y: 0 } : undefined}
+              initial={{ opacity: 0, y: 60 }}
+              animate={inView || reduce ? { opacity: 1, y: 0 } : undefined}
               transition={{ duration: 0.9, ease: ease.out, delay: i * 0.12 }}
             >
               <Phone title={d.landing.screens[i]}>{s}</Phone>

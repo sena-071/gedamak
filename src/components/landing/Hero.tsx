@@ -78,7 +78,7 @@ export function Hero() {
     <section
       id="hero"
       aria-labelledby="hero-title"
-      className="on-dark relative isolate overflow-hidden bg-night text-white"
+      className="on-dark relative isolate flex flex-col overflow-hidden bg-night text-white lg:min-h-[calc(100svh-4rem-var(--banner,0px))]"
       onPointerMove={(e) => {
         if (reduce || e.pointerType !== "mouse") return;
         const r = e.currentTarget.getBoundingClientRect();
@@ -105,7 +105,7 @@ export function Hero() {
         />
       </svg>
 
-      <div className="wrap grid gap-12 pb-10 pt-12 sm:pt-16 lg:min-h-[calc(100svh-11rem)] lg:grid-cols-12 lg:items-center lg:gap-8 lg:pb-8 lg:pt-8">
+      <div className="wrap grid flex-1 gap-12 pb-10 pt-12 sm:pt-16 lg:grid-cols-12 lg:items-center lg:gap-8 lg:py-10">
         <div className="lg:col-span-7">
           <motion.p
             className="inline-flex items-center gap-2.5 text-sm font-medium text-mint"
@@ -209,7 +209,7 @@ export function Hero() {
 
       {/* Call board */}
       <motion.div
-        className="wrap pb-12 lg:pb-12"
+        className="wrap pb-10"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.9, delay: 0.9, ease: ease.out }}
@@ -245,7 +245,7 @@ export function Hero() {
             return (
               <li
                 key={i}
-                className={`led-field relative flex flex-col justify-between gap-1.5 overflow-hidden rounded-lg bg-[#06111d] px-3 py-3 ring-1 ring-inset transition-[box-shadow] duration-500 sm:flex-row sm:items-center sm:px-5 sm:py-4 ${
+                className={`led-field relative flex flex-col justify-between gap-1.5 overflow-hidden rounded-lg bg-[#06111d] px-3 py-3 ring-1 ring-inset transition-[box-shadow] duration-500 sm:flex-row sm:items-center sm:px-5 sm:py-3.5 ${
                   mine ? "shadow-[0_0_40px_-12px_rgb(14_185_169/0.9)] ring-teal" : active ? "ring-teal/45" : "ring-white/[0.07]"
                 }`}
               >
@@ -255,7 +255,7 @@ export function Hero() {
                 </span>
                 <RollingNumber
                   value={`A-${pad(n)}`}
-                  className={`numeral text-xl font-semibold sm:text-4xl ${mine ? "text-white" : active ? "text-mint" : "text-mint/50"}`}
+                  className={`numeral text-xl font-semibold sm:text-[2.125rem] ${mine ? "text-white" : active ? "text-mint" : "text-mint/50"}`}
                 />
               </li>
             );

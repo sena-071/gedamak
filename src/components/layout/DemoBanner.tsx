@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, FlaskConical, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiMode, getApi } from "@/lib/api";
 import { DEMO_ACCOUNTS, resetMockData } from "@/lib/api/mock-adapter";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -15,10 +15,24 @@ export function DemoBanner() {
   const { d } = useI18n();
   const [open, setOpen] = useState(false);
   const router = useRouter();
+  const box = useRef<HTMLDivElement>(null);
+  // Publish the banner height so full-screen layouts (the hero) can subtract it.
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty("--banner", `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      document.documentElement.style.removeProperty("--banner");
+    };
+  }, []);
   if (apiMode !== "mock") return null;
   const roles = (["customer", "employee", "admin"] as const).map((k) => ({ k, label: d.demo[k], ...DEMO_ACCOUNTS[k] }));
   return (
-    <div className="on-dark relative z-[55] bg-navy text-white">
+    <div ref={box} className="on-dark relative z-[55] bg-navy text-white">
       <div className="wrap flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-xs">
         <FlaskConical className="size-4 shrink-0 text-mint" aria-hidden="true" />
         <span className="flex-1 text-white/80">
