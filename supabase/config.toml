@@ -1,0 +1,17 @@
+project_id = "gedamak"
+[api]
+enabled = true
+schemas = ["public", "graphql_public"]
+[db]
+major_version = 15
+[db.seed]
+enabled = false
+[realtime]
+enabled = true
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+enable_signup = true
+[auth.email]
+enable_signup = true
+enable_confirmations = true
