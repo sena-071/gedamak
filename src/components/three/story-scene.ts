@@ -513,8 +513,9 @@ export function createStory(opts: StoryOptions): StoryHandle | null {
   const frame = () => {
     const now = performance.now();
     const t = (now - t0) / 1000;
-    const dt = Math.min(0.25, (now - last) / 1000);
-    last = now;
+    // never a negative step: a late frame can carry an earlier timestamp than the last one seen
+    const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
+    last = Math.max(last, now);
     // time-based easing toward the scroll position: the same feel at any frame rate
     smooth += (opts.getProgress() - smooth) * (1 - Math.exp(-dt * 7));
     const p = smooth;

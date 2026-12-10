@@ -2,12 +2,12 @@
 
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { ArrowRight, Check } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { Particles } from "@/components/three/Particles";
 import { GlassCube } from "@/components/three/GlassCube";
-import { DepthArt } from "@/components/three/DepthArt";
+import { HeroScene } from "@/components/three/HeroScene";
 import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { ArtImage } from "./ArtImage";
@@ -27,6 +27,8 @@ export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const img = useRef<HTMLImageElement>(null);
   const pointer = useRef({ x: 0, y: 0, active: false });
+  // true once the three.js scene has drawn: it takes over the render, the cubes and the tilt
+  const [gl, setGl] = useState(false);
   const side = dir === "rtl" ? -1 : 1;
 
   // Pointer, -0.5..0.5, smoothed
@@ -119,10 +121,10 @@ export function Hero() {
               <div className="glow-breathe absolute right-[8%] top-[10%] size-[34%] rounded-full bg-teal/20 blur-[90px] [animation-delay:-3s]" />
             </motion.div>
 
-            <motion.div className="relative [transform-style:preserve-3d]" style={reduce ? undefined : { rotateX, rotateY }}>
+            <motion.div className="relative [transform-style:preserve-3d]" style={reduce || gl ? undefined : { rotateX, rotateY }}>
               <div className="art-float">
                 <div className="art-in relative aspect-square overflow-hidden sm:aspect-[1448/1086] sm:overflow-visible">
-                  <div className="art-mask absolute inset-0 sm:relative sm:inset-auto">
+                  <div className={`art-mask absolute inset-0 transition-opacity duration-700 sm:relative sm:inset-auto ${gl ? "sm:opacity-0" : ""}`}>
                     <ArtImage
                       name="gedamak-hero-phone"
                       alt={d.landing.heroArt}
@@ -131,9 +133,9 @@ export function Hero() {
                       imgRef={img}
                       className="block h-full w-full object-cover object-[46%_50%] sm:h-auto"
                     />
-                    {/* depth-mapped parallax and light, on larger screens */}
-                    <DepthArt image={img} depthSrc="/images/gedamak-hero-phone-depth.png" pointer={pointer} />
                   </div>
+                  {/* the same render in three.js, on its depth, with glass cubes in real space (640px and up) */}
+                  <HeroScene image={img} depthSrc="/images/gedamak-hero-phone-depth.png" pointer={pointer} getScroll={() => scrollYProgress.get()} rtl={dir === "rtl"} onReady={setGl} />
                   {/* light over the device, screen-blended so it reads as glow on the glass */}
                   <div aria-hidden="true" className="glow-breathe pointer-events-none absolute left-[30%] top-[22%] h-[48%] w-[38%] sm:hidden rounded-full bg-[radial-gradient(closest-side,rgb(22_139_255/0.35),transparent)] mix-blend-screen [animation-delay:-1.5s]" />
                   {/* scan beam, registered on the QR in the render */}
@@ -146,11 +148,11 @@ export function Hero() {
               </div>
 
               {/* glass cubes in front of the render, each at its own depth */}
-              <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 max-sm:hidden" style={reduce ? undefined : { x: nearX, y: nearY }}>
+              <motion.div aria-hidden="true" className={`pointer-events-none absolute inset-0 max-sm:hidden ${gl ? "hidden" : ""}`} style={reduce ? undefined : { x: nearX, y: nearY }}>
                 <GlassCube size={30} hue="blue" spin={16} delay={2} className="cube-drift absolute right-[9%] top-[60%]" />
                 <GlassCube size={18} hue="teal" spin={11} delay={5} className="cube-drift absolute right-[19%] top-[8%] [animation-delay:-2s]" />
               </motion.div>
-              <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0" style={reduce ? undefined : { x: nearestX, y: nearestY }}>
+              <motion.div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${gl ? "sm:hidden" : ""}`} style={reduce ? undefined : { x: nearestX, y: nearestY }}>
                 <GlassCube size={46} hue="teal" spin={18} className="cube-drift absolute right-[4%] top-[30%] [animation-delay:-4s]" />
                 <GlassCube size={22} hue="blue" spin={13} delay={7} className="cube-drift absolute left-[16%] top-[68%] max-sm:hidden [animation-delay:-1s]" />
               </motion.div>
