@@ -27,6 +27,7 @@ export function Field({ label, error, hint, icon, type = "text", className = "",
       </label>
       <motion.div
         className="relative"
+        dir={rest.dir}
         animate={error ? { x: [0, -4, 4, -2, 2, 0] } : { x: 0 }}
         transition={{ duration: 0.36, ease: ease.out }}
       >

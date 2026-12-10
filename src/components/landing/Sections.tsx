@@ -124,17 +124,11 @@ function AnalogClock({ run }: { run: boolean }) {
 
 /* ───────────────────────── Transformation ───────────────────────── */
 
-export function Transform() {
-  const { d } = useI18n();
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-25% 0px" });
+function Track({ dark, items, sum, minutes, total, inView, label }: { dark?: boolean; items: { h: string; t: string }[]; sum: string; minutes: number; total: number; inView: boolean; label: string }) {
   const reduce = useReducedMotion();
-  // Scenario minutes on site: 07:30→10:52 versus 10:40→10:52.
-  const onSite = { before: 202, after: 12 };
-
-  const Track = ({ dark, items, sum, minutes }: { dark?: boolean; items: { h: string; t: string }[]; sum: string; minutes: number }) => (
+  return (
     <div className={`flex flex-col rounded-xl p-6 sm:p-8 ${dark ? "on-dark bg-navy text-white" : "bg-paper ring-1 ring-line"}`}>
-      <p className={`text-sm font-semibold ${dark ? "text-mint" : "text-muted"}`}>{dark ? d.landing.after : d.landing.before}</p>
+      <p className={`text-sm font-semibold ${dark ? "text-mint" : "text-muted"}`}>{label}</p>
       <ol className="relative mt-7 flex-1 space-y-5">
         <span aria-hidden="true" className={`absolute inset-y-1 start-[3.15rem] w-px ${dark ? "bg-white/15" : "bg-line-strong"}`} />
         {items.map((it, i) => (
@@ -164,14 +158,22 @@ export function Transform() {
           <motion.div
             className={`h-full rounded-full ${dark ? "bg-teal" : "hatch bg-[#d7d2c4]"}`}
             initial={reduce ? false : { width: "0%" }}
-            animate={inView ? { width: `${(minutes / onSite.before) * 100}%` } : undefined}
+            animate={inView ? { width: `${(minutes / total) * 100}%` } : undefined}
             transition={{ duration: 1.4, ease: ease.out, delay: 0.6 }}
-            style={reduce ? { width: `${(minutes / onSite.before) * 100}%` } : undefined}
+            style={reduce ? { width: `${(minutes / total) * 100}%` } : undefined}
           />
         </div>
       </div>
     </div>
   );
+}
+
+export function Transform() {
+  const { d } = useI18n();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-25% 0px" });
+  // Scenario minutes on site: 07:30→10:52 versus 10:40→10:52.
+  const onSite = { before: 202, after: 12 };
 
   return (
     <section className="border-y border-line bg-surface py-24 sm:py-32" aria-labelledby="transform-title">
@@ -183,8 +185,8 @@ export function Transform() {
           <span className="rounded-full bg-sand px-3 py-1.5 text-xs font-semibold text-ink-2">{d.landing.transformNote}</span>
         </div>
         <div ref={ref} className="mt-12 grid gap-4 md:grid-cols-2">
-          <Track items={d.landing.beforeTimeline} sum={d.landing.beforeSum} minutes={onSite.before} />
-          <Track dark items={d.landing.afterTimeline} sum={d.landing.afterSum} minutes={onSite.after} />
+          <Track items={d.landing.beforeTimeline} sum={d.landing.beforeSum} minutes={onSite.before} total={onSite.before} inView={inView} label={d.landing.before} />
+          <Track dark items={d.landing.afterTimeline} sum={d.landing.afterSum} minutes={onSite.after} total={onSite.before} inView={inView} label={d.landing.after} />
         </div>
       </div>
     </section>
@@ -559,6 +561,20 @@ export function Showcase() {
 
 /* ───────────────────────── Benefits ───────────────────────── */
 
+function Item({ t, desc }: { t: string; desc: string }) {
+  return (
+    <li className="flex gap-4 py-4">
+      <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-mint-soft text-teal-deep">
+        <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
+      </span>
+      <div>
+        <p className="font-semibold">{t}</p>
+        <p className="text-muted">{desc}</p>
+      </div>
+    </li>
+  );
+}
+
 export function Benefits() {
   const { d } = useI18n();
   const [queue, setQueue] = useState({ current: 43, waiting: [44, 45, 46] });
@@ -570,17 +586,6 @@ export function Benefits() {
     );
   const pad = (n: number) => `A-${String(n).padStart(3, "0")}`;
 
-  const Item = ({ t, desc }: { t: string; desc: string }) => (
-    <li className="flex gap-4 py-4">
-      <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-mint-soft text-teal-deep">
-        <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
-      </span>
-      <div>
-        <p className="font-semibold">{t}</p>
-        <p className="text-muted">{desc}</p>
-      </div>
-    </li>
-  );
 
   return (
     <section id="benefits" className="scroll-mt-20 py-24 sm:py-32" aria-labelledby="benefits-title">

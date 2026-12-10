@@ -1,5 +1,6 @@
 "use client";
 
+import { LockKeyhole } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { getApi, toApiError, type ApiError } from "@/lib/api";
@@ -47,8 +48,8 @@ export default function ResetPasswordPage() {
     <AuthLayout title={d.auth.resetTitle} lead={d.auth.resetLead}>
       <form onSubmit={submit} noValidate className="space-y-5">
         {error && <ErrorNote error={error} />}
-        <Field label={d.auth.newPassword} type="password" autoComplete="new-password" dir="ltr" value={pw} onChange={(e) => setPw(e.target.value)} error={errs.pw} />
-        <Field label={d.auth.confirmPassword} type="password" autoComplete="new-password" dir="ltr" value={pw2} onChange={(e) => setPw2(e.target.value)} error={errs.pw2} />
+        <Field label={d.auth.newPassword} type="password" autoComplete="new-password" dir="ltr" icon={<LockKeyhole className="size-[18px]" aria-hidden="true" />} value={pw} onChange={(e) => setPw(e.target.value)} error={errs.pw} />
+        <Field label={d.auth.confirmPassword} type="password" autoComplete="new-password" dir="ltr" icon={<LockKeyhole className="size-[18px]" aria-hidden="true" />} value={pw2} onChange={(e) => setPw2(e.target.value)} error={errs.pw2} />
         <Button type="submit" size="lg" className="w-full" loading={busy}>
           {d.auth.savePassword}
         </Button>

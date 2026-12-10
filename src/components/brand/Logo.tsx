@@ -15,7 +15,7 @@ export function LogoMark({ size = 32, tone = "light" }: { size?: number; tone?: 
   );
   if (tone === "light") return img;
   return (
-    <span className="inline-grid place-items-center rounded-md bg-canvas" style={{ padding: Math.round(size * 0.14) }} aria-hidden="true">
+    <span className="inline-grid place-items-center rounded-md bg-paper" style={{ padding: Math.round(size * 0.14) }} aria-hidden="true">
       {img}
     </span>
   );

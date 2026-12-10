@@ -1,5 +1,6 @@
 "use client";
 
+import { AtSign } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { getApi, toApiError, type ApiError } from "@/lib/api";
@@ -40,19 +41,19 @@ export default function ForgotPasswordPage() {
       title={d.auth.forgotTitle}
       lead={d.auth.forgotLead}
       footer={
-        <Link href="/login" className="font-semibold text-emerald underline-offset-4 hover:underline">
+        <Link href="/login" className="link-draw font-semibold text-teal-ink">
           {d.auth.signInLink}
         </Link>
       }
     >
       {sent ? (
-        <p className="rounded-xl bg-mint-soft p-5 font-semibold text-forest" role="status">
+        <p className="rounded-lg bg-mint-soft p-5 font-semibold text-navy" role="status">
           {d.auth.linkSent}
         </p>
       ) : (
         <form onSubmit={submit} noValidate className="space-y-5">
           {error && <ErrorNote error={error} />}
-          <Field label={d.auth.email} type="email" autoComplete="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} error={err} />
+          <Field label={d.auth.email} type="email" autoComplete="email" inputMode="email" dir="ltr" icon={<AtSign className="size-[18px]" aria-hidden="true" />} value={email} onChange={(e) => setEmail(e.target.value)} error={err} />
           <Button type="submit" size="lg" className="w-full" loading={busy}>
             {d.auth.sendLink}
           </Button>

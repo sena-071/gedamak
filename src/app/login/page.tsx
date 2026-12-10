@@ -1,9 +1,11 @@
 "use client";
 
+import { AtSign, LockKeyhole } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
-import { getApi, toApiError, type ApiError } from "@/lib/api";
+import { apiMode, getApi, toApiError, type ApiError } from "@/lib/api";
+import { DEMO_ACCOUNTS } from "@/lib/api/mock-adapter";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { isEmail, safeNext } from "@/lib/validate";
 import { AuthLayout } from "@/components/layout/AuthLayout";
@@ -11,12 +13,17 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { ErrorNote } from "@/components/ui/bits";
 
+const link = "link-draw font-semibold text-teal-ink";
+
 function LoginForm() {
   const { d } = useI18n();
   const router = useRouter();
   const params = useSearchParams();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  // Demo mode only: /login?as=employee pre-fills that demo account.
+  const as = params.get("as") as keyof typeof DEMO_ACCOUNTS | null;
+  const demo = apiMode === "mock" && as && as in DEMO_ACCOUNTS ? DEMO_ACCOUNTS[as] : null;
+  const [email, setEmail] = useState(demo?.email ?? "");
+  const [password, setPassword] = useState(demo?.password ?? "");
   const [errs, setErrs] = useState<{ email?: string; password?: string }>({});
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
@@ -33,8 +40,9 @@ function LoginForm() {
     setBusy(true);
     setError(null);
     try {
-      await getApi().signIn(email, password);
-      router.replace(safeNext(params.get("next")));
+      await getApi().signIn(email.trim(), password);
+      const fallback = as === "employee" ? "/operator" : as === "admin" ? "/admin" : "/app";
+      router.replace(safeNext(params.get("next"), fallback));
     } catch (err) {
       setError(toApiError(err));
       setBusy(false);
@@ -48,7 +56,7 @@ function LoginForm() {
       footer={
         <>
           {d.auth.noAccount}{" "}
-          <Link href="/register" className="font-semibold text-emerald underline-offset-4 hover:underline">
+          <Link href="/register" className={link}>
             {d.auth.createOne}
           </Link>
         </>
@@ -56,10 +64,29 @@ function LoginForm() {
     >
       <form onSubmit={submit} noValidate className="space-y-5">
         {error && <ErrorNote error={error} />}
-        <Field label={d.auth.email} type="email" autoComplete="email" inputMode="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} error={errs.email} />
-        <Field label={d.auth.password} type="password" autoComplete="current-password" dir="ltr" value={password} onChange={(e) => setPassword(e.target.value)} error={errs.password} />
+        <Field
+          label={d.auth.email}
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          dir="ltr"
+          icon={<AtSign className="size-[18px]" aria-hidden="true" />}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={errs.email}
+        />
+        <Field
+          label={d.auth.password}
+          type="password"
+          autoComplete="current-password"
+          dir="ltr"
+          icon={<LockKeyhole className="size-[18px]" aria-hidden="true" />}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={errs.password}
+        />
         <div className="flex justify-end">
-          <Link href="/forgot-password" className="text-sm font-semibold text-emerald underline-offset-4 hover:underline">
+          <Link href="/forgot-password" className={`${link} inline-flex h-11 items-center text-sm`}>
             {d.auth.forgot}
           </Link>
         </div>

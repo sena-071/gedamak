@@ -60,10 +60,11 @@ function useLive<T>(key: string | null, load: () => Promise<T>, targets: Targets
   useEffect(() => {
     if (!key) return;
     let alive = true;
+    const g = gen;
     queueMicrotask(() => alive && void reload());
     return () => {
       alive = false;
-      ++gen.current;
+      ++g.current; // supersede any read still in flight for the old key
     };
   }, [key, reload]);
 

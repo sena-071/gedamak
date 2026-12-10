@@ -26,7 +26,7 @@ export default function HomePage() {
   const [q, setQ] = useState("");
 
   const active = (mine.data?.tickets ?? []).filter(isActive);
-  const institutions = catalog.data?.institutions ?? [];
+  const institutions = useMemo(() => catalog.data?.institutions ?? [], [catalog.data]);
   const services = catalog.data?.services ?? [];
 
   const waitingBy = useMemo(() => {
