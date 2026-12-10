@@ -659,32 +659,24 @@ export function Benefits() {
 /* ───────────────────────── Closing ───────────────────────── */
 
 export function Closing() {
-  const { d, dir, lang } = useI18n();
+  const { d } = useI18n();
   const { user } = useAuth();
-  // The signature line is always the other script: Arabic under a Latin heading, French under an Arabic one.
-  const sig = lang === "ar" ? { lang: "fr", dir: "ltr" as const, text: "Votre temps compte. Une nouvelle façon d’attendre." } : { lang: "ar", dir: "rtl" as const, text: "وقتك يستحق الأفضل." };
   return (
     <section className="on-dark relative isolate overflow-hidden bg-night text-white" aria-labelledby="close-title">
       <div aria-hidden="true" className="dot-field absolute inset-0 -z-10" />
       <span
         aria-hidden="true"
-        className="numeral pointer-events-none absolute -bottom-[0.18em] -end-[0.04em] -z-10 text-[clamp(12rem,34vw,30rem)]  text-white/[0.035]"
+        className="numeral pointer-events-none absolute -bottom-[0.18em] -end-[0.04em] -z-10 text-[clamp(12rem,34vw,30rem)] text-white/[0.035]"
         dir="ltr"
       >
         042
       </span>
       <div className="wrap py-24 sm:py-32">
-        <h2 id="close-title" className="text-3xl text-white">
-          {d.brand.slogan}
+        <h2 id="close-title" className="max-w-[16ch] text-4xl text-white">
+          {d.landing.closeTitle}
         </h2>
-        <p lang={sig.lang} dir={sig.dir} style={{ textAlign: dir === "rtl" ? "right" : "left" }} className="mt-3 text-2xl text-mint">
-          {sig.text}
-        </p>
-        <div className="mt-14 flex flex-col gap-6 border-t border-white/12 pt-8 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-display text-xl font-semibold">{d.landing.closeTitle}</p>
-            <p className="mt-1 text-white/65">{d.landing.closeLead}</p>
-          </div>
+        <div className="mt-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-md text-lg text-white/65">{d.landing.closeLead}</p>
           <ButtonLink
             href={user ? "/app" : "/register"}
             variant="glow"

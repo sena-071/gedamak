@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Menu, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { ease } from "@/lib/motion";
@@ -23,6 +23,8 @@ export function SiteHeader() {
   const [overHero, setOverHero] = useState(true);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<string | null>(null);
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
 
   const links = [
     { id: "how", label: d.nav.how },
@@ -57,13 +59,32 @@ export function SiteHeader() {
     return () => io.disconnect();
   }, []);
 
+  // The open menu is modal: focus moves in, Tab stays inside, Escape closes, focus returns to the button.
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    if (!open) return;
+    document.body.style.overflow = "hidden";
+    const btn = menuBtn.current;
+    const id = requestAnimationFrame(() => panel.current?.querySelector<HTMLElement>("button")?.focus());
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Tab" || !panel.current) return;
+      const f = [...panel.current.querySelectorAll<HTMLElement>("a[href],button:not([disabled])")];
+      const first = f[0];
+      const last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first?.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => {
+      cancelAnimationFrame(id);
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
+      btn?.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -82,10 +103,15 @@ export function SiteHeader() {
       <header
         className={`sticky top-0 z-50 transition-[background-color,box-shadow,color] duration-500 ease-[var(--ease-out)] ${
           dark
-            ? `on-dark text-white ${scrolled ? "bg-night/80 backdrop-blur-md" : "bg-night"}`
-            : "bg-paper/85 text-ink shadow-[0_1px_0_var(--color-line)] backdrop-blur-md"
+            ? `on-dark text-white ${scrolled ? "bg-night/70 backdrop-blur-xl backdrop-saturate-150" : "bg-night"}`
+            : "bg-night/70 text-ink backdrop-blur-xl backdrop-saturate-150"
         }`}
       >
+        {/* a hairline of light under the bar once the page moves */}
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgb(0_223_219/0.45)_30%,rgb(22_139_255/0.45)_70%,transparent)] transition-opacity duration-500 ${scrolled ? "opacity-100" : "opacity-0"}`}
+        />
         <nav className="wrap flex h-16 items-center gap-6" aria-label={d.nav.primary}>
           <Link href="/" aria-label={d.brand.name} className="shrink-0 rounded-md">
             <Logo tone={dark ? "dark" : "light"} />
@@ -129,6 +155,7 @@ export function SiteHeader() {
             </ButtonLink>
           </div>
           <button
+            ref={menuBtn}
             className={`ms-auto grid size-11 place-items-center rounded-md md:hidden ${dark ? "text-white" : "text-ink"}`}
             aria-label={d.nav.menu}
             aria-expanded={open}
@@ -143,6 +170,7 @@ export function SiteHeader() {
       <AnimatePresence>
         {open && (
           <motion.div
+            ref={panel}
             id="mobile-menu"
             role="dialog"
             aria-modal="true"
