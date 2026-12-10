@@ -34,7 +34,7 @@ export function ConfirmDialog({ open, title, body, confirmLabel, cancelLabel, lo
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/40 p-3 sm:items-center"
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-night/50 p-3 backdrop-blur-[2px] sm:items-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -46,14 +46,14 @@ export function ConfirmDialog({ open, title, body, confirmLabel, cancelLabel, lo
             aria-modal="true"
             aria-labelledby="cd-title"
             aria-describedby="cd-body"
-            className="w-full max-w-sm rounded-xl bg-surface p-6 shadow-lift"
-            initial={{ y: 24, opacity: 0, scale: 0.98 }}
+            className="w-full max-w-sm rounded-xl bg-surface p-6 shadow-float"
+            initial={{ y: 32, opacity: 0, scale: 0.96 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: 16, opacity: 0, transition: { duration: 0.14 } }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ y: 20, opacity: 0, scale: 0.98, transition: { duration: 0.14 } }}
+            transition={{ type: "spring", stiffness: 380, damping: 32 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="cd-title" className="text-xl font-bold">
+            <h2 id="cd-title" className="text-xl">
               {title}
             </h2>
             <p id="cd-body" className="mt-2 text-muted">

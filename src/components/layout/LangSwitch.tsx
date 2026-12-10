@@ -9,6 +9,7 @@ const opts: { id: Lang; label: string; name: string }[] = [
   { id: "fr", label: "FR", name: "Français" },
 ];
 
+/** Two-way language switch; the pill slides between scripts. */
 export function LangSwitch({ tone = "light" }: { tone?: "light" | "dark" }) {
   const { lang, setLang, d } = useI18n();
   const uid = useId();
@@ -16,8 +17,8 @@ export function LangSwitch({ tone = "light" }: { tone?: "light" | "dark" }) {
     <div
       role="radiogroup"
       aria-label={d.nav.language}
-      className={`relative inline-flex h-10 items-center rounded-full p-1 ${
-        tone === "dark" ? "bg-white/10" : "bg-surface-2"
+      className={`relative inline-flex h-11 items-center rounded-full p-1 ring-1 ring-inset ${
+        tone === "dark" ? "bg-white/[0.06] ring-white/15" : "bg-sand ring-line"
       }`}
       dir="ltr"
     >
@@ -31,14 +32,14 @@ export function LangSwitch({ tone = "light" }: { tone?: "light" | "dark" }) {
             aria-label={o.name}
             lang={o.id}
             onClick={() => setLang(o.id)}
-            className={`relative z-10 h-8 min-w-11 rounded-full px-3 text-sm font-bold transition-colors duration-200 ${
-              on ? (tone === "dark" ? "text-forest" : "text-ink") : tone === "dark" ? "text-white/70" : "text-muted"
-            } ${o.id === "ar" ? "font-[family-name:var(--font-plex-ar)] text-base" : ""}`}
+            className={`relative z-10 h-9 min-w-11 rounded-full px-3 text-sm font-semibold transition-colors duration-300 ${
+              on ? "text-night" : tone === "dark" ? "text-white/70 hover:text-white" : "text-muted hover:text-ink"
+            } ${o.id === "ar" ? "font-display text-base" : ""}`}
           >
             {on && (
               <motion.span
                 layoutId={`lang-pill-${uid}`}
-                className={`absolute inset-0 -z-10 rounded-full ${tone === "dark" ? "bg-white" : "bg-surface shadow-soft"}`}
+                className={`absolute inset-0 -z-10 rounded-full ${tone === "dark" ? "bg-white" : "bg-surface shadow-[0_1px_3px_rgb(10_26_43/0.15)]"}`}
                 transition={{ type: "spring", stiffness: 500, damping: 38 }}
               />
             )}

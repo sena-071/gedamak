@@ -1,4 +1,4 @@
-/** Error codes from API_CONTRACT.md "Errors and security". */
+/** Error codes from API_CONTRACT.md v2 "Errors". */
 export type ErrorKind =
   | "auth" // PT401
   | "forbidden" // PT403
@@ -28,10 +28,12 @@ function classify(code: string, message: string): ErrorKind {
     case "PT401":
       return "auth";
     case "PT403":
+    case "42501": // RLS / missing grant
       return "forbidden";
     case "PT404":
       return "notFound";
     case "PT409":
+    case "PT400":
       return "conflict";
     case "invalid_credentials":
       return "invalidCredentials";

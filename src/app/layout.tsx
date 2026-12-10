@@ -1,13 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Arabic, Manrope } from "next/font/google";
+import { Alexandria, Geist, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { langBootScript } from "@/lib/i18n/I18nProvider";
 import { Providers } from "./providers";
 import "./globals.css";
 
-const manrope = Manrope({
+const geist = Geist({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-manrope",
+  variable: "--font-geist",
+  display: "swap",
+});
+
+const alexandria = Alexandria({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-alexandria",
   display: "swap",
 });
 
@@ -30,7 +36,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#122C47",
+  themeColor: "#0A1A2B",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -38,7 +44,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" dir="ltr" className={`${manrope.variable} ${plexArabic.variable}`} suppressHydrationWarning>
+    <html lang="fr" dir="ltr" className={`${geist.variable} ${alexandria.variable} ${plexArabic.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: langBootScript }} />
       </head>
