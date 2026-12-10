@@ -126,7 +126,7 @@ export default function InstitutionPage() {
                   </div>
                   <dl className="grid grid-cols-2 gap-6 sm:text-end">
                     <div>
-                      <dt className="text-xs text-muted">{d.institution.waiting(0).replace(/^\S+\s/, "")}</dt>
+                      <dt className="text-xs text-muted">{d.institution.waitingLabel}</dt>
                       <dd className="numeral mt-1 text-2xl font-semibold">{num(st?.waiting_count ?? 0)}</dd>
                     </div>
                     <div>

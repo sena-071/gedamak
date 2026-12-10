@@ -166,7 +166,7 @@ export default function HomePage() {
                         </div>
                         <div className="shrink-0 text-end">
                           <p className={`numeral text-2xl font-semibold ${waiting ? "text-navy" : "text-line-strong"}`}>{num(waiting)}</p>
-                          <p className="text-xs text-muted">{d.institution.waiting(waiting).replace(/^\S+\s/, "")}</p>
+                          <p className="text-xs text-muted">{d.institution.waitingLabel}</p>
                         </div>
                         <ArrowRight className="flip-rtl size-[18px] shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-1 group-hover:text-ink rtl:group-hover:-translate-x-1" aria-hidden="true" />
                       </Link>

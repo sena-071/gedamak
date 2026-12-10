@@ -257,6 +257,7 @@ const fr = {
     taking: "Émission…",
     open: "Ouvert",
     waiting: (n: number) => `${n} en attente`,
+    waitingLabel: "en attente",
     current: "Au guichet",
     none: "—",
     notStarted: "Pas encore de file aujourd’hui",

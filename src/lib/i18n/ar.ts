@@ -254,6 +254,7 @@ const ar: Dict = {
     taking: "جارٍ الإصدار…",
     open: "مفتوح",
     waiting: (n: number) => `${n} في الانتظار`,
+    waitingLabel: "في الانتظار",
     current: "عند الشبّاك",
     none: "—",
     notStarted: "لم يبدأ طابور اليوم بعد",
