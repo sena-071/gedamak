@@ -90,7 +90,7 @@ export default function OperatorHome() {
                         className="flex flex-col gap-4 rounded-lg bg-surface p-5 ring-1 ring-line"
                       >
                         <div className="flex items-start gap-4">
-                          <span className="numeral grid size-12 shrink-0 place-items-center rounded-[12px] bg-navy text-xl font-semibold text-mint" aria-hidden="true">
+                          <span className="numeral grid size-12 shrink-0 place-items-center rounded-[12px] bg-navy text-xl  text-mint" aria-hidden="true">
                             {s.ticket_prefix}
                           </span>
                           <div className="min-w-0 flex-1">
@@ -100,7 +100,7 @@ export default function OperatorHome() {
                             </div>
                           </div>
                           <div className="text-end">
-                            <p className="numeral text-2xl font-semibold">{num(row?.state?.waiting_count ?? 0)}</p>
+                            <p className="numeral text-2xl ">{num(row?.state?.waiting_count ?? 0)}</p>
                             <p className="text-xs text-muted">{d.institution.waitingLabel}</p>
                           </div>
                         </div>

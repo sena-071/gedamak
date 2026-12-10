@@ -5,30 +5,31 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Spinner } from "./Spinner";
 
 /**
- * One button family. Light grounds: primary (teal-ink), secondary, ghost, danger.
- * Midnight grounds: glow (logo teal with midnight text) and glass.
+ * One button family on the cinematic ground: primary (lit turquoise), secondary,
+ * ghost, danger, glow (primary with more light, for heroes), glass and dark.
  * Hover steps up 1px, press sinks and scales; focus uses the global ring.
  */
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "glow" | "glass" | "dark";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "group/btn relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-semibold " +
-  "transition-[background-color,color,box-shadow,transform,opacity] duration-200 ease-[var(--ease-out)] " +
+  "group/btn relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-semibold tracking-[calc(-0.008em*var(--track))] " +
+  "transition-[background-color,color,box-shadow,transform,opacity,filter] duration-200 ease-[var(--ease-out)] " +
   "hover:-translate-y-px active:translate-y-0 active:scale-[0.97] " +
   "disabled:pointer-events-none disabled:opacity-50";
 
 const variants: Record<Variant, string> = {
+  // Lit turquoise, shading toward electric blue, like the light in the renders.
   primary:
-    "bg-teal-ink text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.16),0_1px_2px_rgb(10_26_43/0.2),0_8px_20px_-10px_rgb(10_130_118/0.7)] hover:bg-teal-deep",
+    "bg-[linear-gradient(115deg,#00dfdb_0%,#2fd0f0_55%,#4fb4ff_100%)] text-night shadow-[inset_0_1px_0_rgb(255_255_255/0.45),inset_0_-1px_0_rgb(4_16_32/0.18),0_10px_28px_-12px_rgb(0_223_219/0.75)] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.5),inset_0_-1px_0_rgb(4_16_32/0.18),0_14px_36px_-12px_rgb(0_223_219/0.9),0_0_0_4px_rgb(0_223_219/0.12)] hover:brightness-[1.06]",
   secondary:
-    "bg-surface text-ink ring-1 ring-inset ring-line-strong shadow-[0_1px_2px_rgb(10_26_43/0.06)] hover:ring-ink/30",
-  ghost: "text-ink-2 hover:bg-sand hover:text-ink",
-  danger: "bg-surface text-danger ring-1 ring-inset ring-danger/30 hover:bg-danger-soft",
+    "bg-white/[0.04] text-ink ring-1 ring-inset ring-line-strong shadow-[inset_0_1px_0_rgb(241_247_255/0.06)] hover:bg-white/[0.08] hover:ring-ink/30",
+  ghost: "text-ink-2 hover:bg-white/[0.06] hover:text-ink",
+  danger: "bg-danger-soft/60 text-danger ring-1 ring-inset ring-danger/30 hover:bg-danger-soft",
   glow:
-    "bg-teal text-night shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_10px_30px_-10px_rgb(14_185_169/0.8)] hover:bg-mint",
-  glass: "bg-white/[0.06] text-white ring-1 ring-inset ring-white/15 hover:bg-white/[0.11]",
-  dark: "bg-night text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] hover:bg-navy",
+    "bg-[linear-gradient(115deg,#00dfdb_0%,#2fd0f0_55%,#4fb4ff_100%)] text-night shadow-[inset_0_1px_0_rgb(255_255_255/0.45),0_0_0_1px_rgb(0_223_219/0.4),0_12px_40px_-10px_rgb(0_223_219/0.85),0_6px_30px_-10px_rgb(22_139_255/0.6)] hover:brightness-[1.06]",
+  glass: "bg-white/[0.05] text-ink ring-1 ring-inset ring-white/15 backdrop-blur-md shadow-[inset_0_1px_0_rgb(241_247_255/0.08)] hover:bg-white/[0.1] hover:ring-white/25",
+  dark: "bg-navy text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12)] hover:bg-navy-2",
 };
 const sizes: Record<Size, string> = {
   sm: "h-9 px-3 text-sm",

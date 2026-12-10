@@ -129,7 +129,7 @@ function Shell({ children }: { children: ReactNode }) {
                   href={it.href}
                   aria-current={on ? "page" : undefined}
                   className={`relative flex h-14 flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold transition-colors ${
-                    on ? "text-navy" : "text-muted"
+                    on ? "text-ink" : "text-muted"
                   }`}
                 >
                   {on && (
@@ -196,7 +196,7 @@ function Inbox() {
               animate={{ scale: 1 }}
               exit={{ scale: 0 }}
               transition={{ type: "spring", stiffness: 500, damping: 24 }}
-              className="tnum absolute end-1.5 top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-teal-ink px-1 text-[0.625rem] font-bold text-white ring-2 ring-paper"
+              className="tnum absolute end-1.5 top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-teal px-1 text-[0.625rem] font-bold text-night ring-2 ring-paper"
             >
               {unread.length > 9 ? "9+" : unread.length}
             </motion.span>

@@ -29,7 +29,7 @@ export function Wordmark({ tone = "light", height = 18 }: { tone?: Tone; height?
       dir="ltr"
       lang="fr"
     >
-      <span className={tone === "dark" ? "text-white" : "text-navy"}>GEDA</span>
+      <span className={tone === "dark" ? "text-white" : "text-ink"}>GEDA</span>
       <span className={tone === "dark" ? "text-mint" : "text-teal-ink"}>MAK</span>
     </span>
   );

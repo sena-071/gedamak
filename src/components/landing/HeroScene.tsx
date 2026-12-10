@@ -111,7 +111,7 @@ export function HeroScene({ q, paused, px, py }: { q: DemoState; paused: boolean
             <Chip z={90} className="-start-28 top-16 max-sm:-start-10" delay={1.5}>
               <span className="size-2 rounded-full bg-mint animate-pulse-dot" />
               <span className="text-white/65">{d.landing.counter(q.calling + 1)}</span>
-              <span className="numeral text-sm font-semibold text-white" dir="ltr">
+              <span className="numeral text-sm  text-white" dir="ltr">
                 {current}
               </span>
             </Chip>

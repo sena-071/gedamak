@@ -47,7 +47,7 @@ export default function ForgotPasswordPage() {
       }
     >
       {sent ? (
-        <p className="rounded-lg bg-mint-soft p-5 font-semibold text-navy" role="status">
+        <p className="rounded-lg bg-mint-soft p-5 font-semibold text-ink" role="status">
           {d.auth.linkSent}
         </p>
       ) : (

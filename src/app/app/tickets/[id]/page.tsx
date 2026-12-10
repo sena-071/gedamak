@@ -219,7 +219,7 @@ export default function TicketPage() {
                     >
                       <span
                         className={`relative grid size-[1.375rem] shrink-0 place-items-center rounded-full ring-4 ring-paper ${
-                          last && !terminal ? "bg-teal-ink text-white" : "bg-navy text-mint"
+                          last && !terminal ? "bg-teal text-night" : "bg-navy text-mint"
                         }`}
                       >
                         <Check className="size-3" strokeWidth={3} aria-hidden="true" />

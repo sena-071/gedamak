@@ -114,7 +114,7 @@ export default function InstitutionPage() {
                   transition={{ duration: 0.4, ease: ease.out, delay: i * 0.05 }}
                   className="grid gap-5 rounded-lg bg-surface p-5 ring-1 ring-line sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:items-center sm:gap-6"
                 >
-                  <span className="numeral grid size-14 place-items-center rounded-[14px] bg-navy text-2xl font-semibold text-mint" aria-hidden="true">
+                  <span className="numeral grid size-14 place-items-center rounded-[14px] bg-navy text-2xl  text-mint" aria-hidden="true">
                     {s.ticket_prefix}
                   </span>
                   <div className="min-w-0">
@@ -127,11 +127,11 @@ export default function InstitutionPage() {
                   <dl className="grid grid-cols-2 gap-6 sm:text-end">
                     <div>
                       <dt className="text-xs text-muted">{d.institution.waitingLabel}</dt>
-                      <dd className="numeral mt-1 text-2xl font-semibold">{num(st?.waiting_count ?? 0)}</dd>
+                      <dd className="numeral mt-1 text-2xl ">{num(st?.waiting_count ?? 0)}</dd>
                     </div>
                     <div>
                       <dt className="text-xs text-muted">{d.institution.current}</dt>
-                      <dd className="numeral mt-1 text-2xl font-semibold text-teal-ink" dir="ltr">
+                      <dd className="numeral mt-1 text-2xl  text-teal-ink" dir="ltr">
                         {st?.current_display_number ?? d.institution.none}
                       </dd>
                     </div>
@@ -188,7 +188,7 @@ function PrintOverlay({ ticket, service, institution }: { ticket: Ticket; servic
       aria-live="assertive"
     >
       <div className="w-full max-w-sm">
-        <div className="relative z-10 mx-2 h-4 rounded-full bg-[#06111d] shadow-[inset_0_3px_6px_rgb(0_0_0/0.6)] ring-1 ring-white/10" aria-hidden="true" />
+        <div className="relative z-10 mx-2 h-4 rounded-full bg-[#020a16] shadow-[inset_0_3px_6px_rgb(0_0_0/0.6)] ring-1 ring-white/10" aria-hidden="true" />
         <div className="-mt-2 overflow-hidden px-4 pb-10">
           <motion.div
             initial={reduce ? { opacity: 0 } : { y: "-102%" }}

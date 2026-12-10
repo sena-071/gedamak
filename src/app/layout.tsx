@@ -1,26 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Alexandria, Geist, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Alexandria, Geist, Geist_Mono } from "next/font/google";
 import { langBootScript } from "@/lib/i18n/I18nProvider";
 import { Providers } from "./providers";
 import "./globals.css";
 
+// Latin text and UI. Variable: every weight from one file.
 const geist = Geist({
   subsets: ["latin"],
   variable: "--font-geist",
   display: "swap",
 });
 
-const alexandria = Alexandria({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-alexandria",
+// Ticket numbers, counters, times and statistics.
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
-const plexArabic = IBM_Plex_Sans_Arabic({
+// Arabic, variable, set lighter than its default colour (see globals.css).
+const alexandria = Alexandria({
   subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plex-ar",
+  variable: "--font-alexandria",
   display: "swap",
 });
 
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0A1A2B",
+  themeColor: "#041020",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -44,7 +45,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" dir="ltr" className={`${geist.variable} ${alexandria.variable} ${plexArabic.variable}`} suppressHydrationWarning>
+    <html lang="fr" dir="ltr" className={`${geist.variable} ${geistMono.variable} ${alexandria.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: langBootScript }} />
       </head>

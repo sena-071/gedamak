@@ -70,7 +70,7 @@ function Group({ title, list }: { title: string; list: Ticket[] }) {
             >
               <Link href={`/app/tickets/${t.id}`} className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-paper sm:px-5">
                 <span
-                  className={`numeral grid h-12 min-w-[4.75rem] place-items-center rounded-[12px] px-2 text-lg font-semibold ${
+                  className={`numeral grid h-12 min-w-[4.75rem] place-items-center rounded-[12px] px-2 text-lg  ${
                     live ? "bg-navy text-mint" : "bg-sand text-ink-2"
                   }`}
                   dir="ltr"

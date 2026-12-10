@@ -32,7 +32,7 @@ export function DemoBanner() {
   if (apiMode !== "mock") return null;
   const roles = (["customer", "employee", "admin"] as const).map((k) => ({ k, label: d.demo[k], ...DEMO_ACCOUNTS[k] }));
   return (
-    <div ref={box} className="on-dark relative z-[55] bg-navy text-white">
+    <div ref={box} className="on-dark relative z-[55] border-b border-line bg-[#020a16] text-white">
       <div className="wrap flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-xs">
         <FlaskConical className="size-4 shrink-0 text-mint" aria-hidden="true" />
         <span className="flex-1 text-white/80">

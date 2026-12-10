@@ -77,7 +77,7 @@ export default function RegisterPage() {
     >
       {confirmSent ? (
         <motion.div
-          className="rounded-lg bg-mint-soft p-6 text-navy"
+          className="rounded-lg bg-mint-soft p-6 text-ink"
           role="status"
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}

@@ -33,13 +33,13 @@ export function LangSwitch({ tone = "light" }: { tone?: "light" | "dark" }) {
             lang={o.id}
             onClick={() => setLang(o.id)}
             className={`relative z-10 h-9 min-w-11 rounded-full px-3 text-sm font-semibold transition-colors duration-300 ${
-              on ? "text-night" : tone === "dark" ? "text-white/70 hover:text-white" : "text-muted hover:text-ink"
+              on ? "text-night" : "text-muted hover:text-ink"
             } ${o.id === "ar" ? "font-display" : ""}`}
           >
             {on && (
               <motion.span
                 layoutId={`lang-pill-${uid}`}
-                className={`absolute inset-0 -z-10 rounded-full ${tone === "dark" ? "bg-white" : "bg-surface shadow-[0_1px_3px_rgb(10_26_43/0.15)]"}`}
+                className={"absolute inset-0 -z-10 rounded-full bg-ice shadow-[0_0_18px_-4px_rgb(0_223_219/0.6)]"}
                 transition={{ type: "spring", stiffness: 500, damping: 38 }}
               />
             )}

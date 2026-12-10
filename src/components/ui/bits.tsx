@@ -9,7 +9,7 @@ import { ease } from "@/lib/motion";
 import { Button } from "./Button";
 
 const statusTone: Record<TicketStatus, { pill: string; dot: string }> = {
-  waiting: { pill: "bg-mint-soft text-navy", dot: "bg-teal-ink" },
+  waiting: { pill: "bg-mint-soft text-teal-deep", dot: "bg-teal" },
   called: { pill: "bg-teal text-night", dot: "bg-night" },
   serving: { pill: "bg-navy text-white", dot: "bg-mint" },
   completed: { pill: "bg-sand text-ink-2", dot: "bg-muted" },
@@ -44,7 +44,7 @@ export function StatusBadge({ status, staff = false, className = "" }: { status:
 
 export function QueueStatusPill({ status, tone = "light" }: { status: QueueStatus; tone?: "light" | "dark" }) {
   const { d } = useI18n();
-  const dot = status === "open" ? "bg-teal" : status === "paused" ? "bg-[#e0a23a]" : "bg-danger";
+  const dot = status === "open" ? "bg-teal" : status === "paused" ? "bg-warning" : "bg-danger";
   const text = tone === "dark" ? "text-white/75" : "text-ink-2";
   return (
     <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${text}`}>
@@ -57,7 +57,7 @@ export function QueueStatusPill({ status, tone = "light" }: { status: QueueStatu
 export function LiveIndicator({ state, tone = "light" }: { state: ChannelState; tone?: "light" | "dark" }) {
   const { d } = useI18n();
   const label = state === "live" ? d.common.live : state === "connecting" ? d.common.connecting : d.common.offline;
-  const dot = state === "live" ? "bg-mint animate-pulse-dot" : state === "connecting" ? "bg-[#e0a23a]" : "bg-danger";
+  const dot = state === "live" ? "bg-mint animate-pulse-dot" : state === "connecting" ? "bg-warning" : "bg-danger";
   return (
     <span
       className={`inline-flex items-center gap-2 text-xs font-semibold ${tone === "dark" ? "text-white/75" : "text-muted"}`}
@@ -98,7 +98,7 @@ export function ErrorNote({ error, onRetry }: { error: ApiError; onRetry?: () =>
 export function Empty({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center rounded-lg border border-dashed border-line-strong bg-surface/50 px-6 py-12 text-center">
-      <div className="mb-4 grid size-12 place-items-center rounded-full bg-sand text-navy">{icon}</div>
+      <div className="mb-4 grid size-12 place-items-center rounded-full bg-sand text-ink">{icon}</div>
       <p className="max-w-sm font-semibold text-ink-2">{title}</p>
       {children && <div className="mt-5 text-sm text-muted">{children}</div>}
     </div>

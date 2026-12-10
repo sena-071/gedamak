@@ -45,7 +45,7 @@ export function Problem() {
               const Icon = icons[i];
               return (
                 <li key={p.t} className="flex gap-4 py-5">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-md bg-sand text-navy">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-md bg-sand text-ink">
                     <Icon className="size-[18px]" aria-hidden="true" />
                   </span>
                   <div>
@@ -68,7 +68,7 @@ export function Problem() {
                   <p className="tnum text-sm text-muted">07:30 → 10:52</p>
                 </div>
               </div>
-              <span className="numeral rounded-md bg-sand px-3 py-2 text-2xl font-semibold text-ink-2">N° 087</span>
+              <span className="numeral rounded-md bg-sand px-3 py-2 text-2xl  text-ink-2">N° 087</span>
             </div>
             <div className="mt-8 grid grid-cols-10 gap-1.5 sm:gap-2">
               {seats.map((i) => (
@@ -83,7 +83,7 @@ export function Problem() {
             </div>
             <div className="mt-6 h-2 overflow-hidden rounded-full bg-sand">
               <motion.div
-                className="hatch h-full rounded-full bg-[#d7d2c4]"
+                className="hatch h-full rounded-full bg-sand"
                 initial={{ width: "6%" }}
                 animate={inView || reduce ? { width: "100%" } : undefined}
                 transition={{ duration: 2.4, ease: ease.inOut, delay: 0.3 }}
@@ -98,7 +98,7 @@ export function Problem() {
 
 function AnalogClock({ run }: { run: boolean }) {
   return (
-    <svg viewBox="0 0 48 48" className="size-12 text-navy" aria-hidden="true">
+    <svg viewBox="0 0 48 48" className="size-12 text-ink" aria-hidden="true">
       <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="3" />
       {[0, 90, 180, 270].map((a) => (
         <line key={a} x1="24" y1="6" x2="24" y2="9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" transform={`rotate(${a} 24 24)`} />
@@ -156,7 +156,7 @@ function Track({ dark, items, sum, minutes, total, inView, label }: { dark?: boo
         <p className="font-display text-2xl font-semibold">{sum}</p>
         <div className={`mt-4 h-3 overflow-hidden rounded-full ${dark ? "bg-white/10" : "bg-sand"}`} aria-hidden="true">
           <motion.div
-            className={`h-full rounded-full ${dark ? "bg-teal" : "hatch bg-[#d7d2c4]"}`}
+            className={`h-full rounded-full ${dark ? "bg-teal" : "hatch bg-sand"}`}
             initial={{ width: "0%" }}
             animate={inView || reduce ? { width: `${(minutes / total) * 100}%` } : undefined}
             transition={{ duration: 1.4, ease: ease.out, delay: 0.6 }}
@@ -236,7 +236,7 @@ function ScreenChoose() {
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-semibold">{s}</span>
-            <span className={`numeral rounded-md px-1.5 py-0.5 text-xs font-semibold ${i === 0 ? "bg-white/10 text-mint" : "bg-sand text-ink-2"}`}>
+            <span className={`numeral rounded-md px-1.5 py-0.5 text-xs  ${i === 0 ? "bg-white/10 text-mint" : "bg-sand text-ink-2"}`}>
               {String.fromCharCode(65 + i)}
             </span>
           </div>
@@ -257,7 +257,7 @@ function MiniTicket({ called = false, ahead = 3 }: { called?: boolean; ahead?: n
   return (
     <div
       className={`on-dark overflow-hidden rounded-[18px] p-4 text-white shadow-float transition-[background] duration-500`}
-      style={{ background: called ? "linear-gradient(158deg,#0d9b8e,#122c47 80%)" : "linear-gradient(158deg,#1b3a5c,#122c47 50%,#0a1a2b)" }}
+      style={{ background: called ? "linear-gradient(158deg, #00b8c4 0%, #0d7fb0 34%, #123d80 78%, #081c38 100%)" : "linear-gradient(158deg, #1b4f9e 0%, #123d80 34%, #081c38 78%, #061730 100%)" }}
     >
       <div className="flex items-center justify-between">
         <Wordmark tone="dark" height={10} />
@@ -268,10 +268,10 @@ function MiniTicket({ called = false, ahead = 3 }: { called?: boolean; ahead?: n
       </div>
       <p className="mt-3 text-[0.6875rem] text-white/60">{d.landing.demoService}</p>
       <div className="flex items-end justify-between">
-        <RollingNumber value="A-042" className="numeral text-[2.6rem] font-bold" />
+        <RollingNumber value="A-042" className="numeral text-[2.6rem] " />
         {!called && (
           <div className="mb-1 text-end">
-            <RollingNumber value={String(ahead)} className="numeral text-xl font-semibold text-mint" />
+            <RollingNumber value={String(ahead)} className="numeral text-xl  text-mint" />
             <p className="text-[0.625rem] text-white/60">{d.ticket.ahead}</p>
           </div>
         )}
@@ -396,7 +396,7 @@ export function Steps() {
                   )}
                   <span className="relative flex items-start gap-4">
                     <span
-                      className={`numeral grid size-9 shrink-0 place-items-center rounded-full text-base font-semibold transition-colors duration-300 ${
+                      className={`numeral grid size-9 shrink-0 place-items-center rounded-full text-base  transition-colors duration-300 ${
                         on ? "bg-navy text-mint" : "bg-sand text-muted"
                       }`}
                     >
@@ -503,7 +503,7 @@ export function Sectors() {
                         hover === i ? "bg-white/10 text-white" : "bg-paper text-ink-2 ring-1 ring-inset ring-line"
                       }`}
                     >
-                      <span className={`numeral text-xs font-semibold ${hover === i ? "text-mint" : "text-teal-ink"}`}>
+                      <span className={`numeral text-xs  ${hover === i ? "text-mint" : "text-teal-ink"}`}>
                         {String.fromCharCode(65 + n)}
                       </span>
                       {x}
@@ -620,7 +620,7 @@ export function Benefits() {
                 <span>{d.operator.current}</span>
                 <span className="rounded-full bg-white/10 px-2 py-0.5">{d.landing.boardDemo}</span>
               </div>
-              <RollingNumber value={pad(queue.current)} className="numeral mt-2 text-5xl font-bold" />
+              <RollingNumber value={pad(queue.current)} className="numeral mt-2 text-5xl " />
               <button type="button" onClick={callNext} className={buttonClass("glow", "md", "mt-4 w-full")}>
                 <BellRing className="size-4" aria-hidden="true" />
                 {d.landing.consoleNext}
@@ -637,7 +637,7 @@ export function Benefits() {
                       transition={{ duration: 0.3, ease: ease.out }}
                       className="flex items-center justify-between rounded-md bg-white/[0.05] px-3 py-2 text-sm"
                     >
-                      <span className="numeral font-semibold">{pad(n)}</span>
+                      <span className="numeral ">{pad(n)}</span>
                       <span className="tnum text-xs text-white/55">{d.common.minutes(4 + i * 6)}</span>
                     </motion.li>
                   ))}
@@ -662,7 +662,7 @@ export function Closing() {
       <div aria-hidden="true" className="dot-field absolute inset-0 -z-10" />
       <span
         aria-hidden="true"
-        className="numeral pointer-events-none absolute -bottom-[0.18em] -end-[0.04em] -z-10 text-[clamp(12rem,34vw,30rem)] font-bold text-white/[0.035]"
+        className="numeral pointer-events-none absolute -bottom-[0.18em] -end-[0.04em] -z-10 text-[clamp(12rem,34vw,30rem)]  text-white/[0.035]"
         dir="ltr"
       >
         042

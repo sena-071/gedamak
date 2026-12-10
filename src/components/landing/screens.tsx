@@ -63,7 +63,7 @@ export function ScreenServices({ picked = 0, tap = false }: { picked?: number | 
             <div key={s} className={`relative rounded-[14px] p-3 transition-colors duration-500 ${on ? "bg-navy text-white" : "bg-surface ring-1 ring-line"}`}>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold">{s}</span>
-                <span className={`numeral rounded-md px-1.5 py-0.5 text-xs font-semibold ${on ? "bg-white/10 text-mint" : "bg-sand text-ink-2"}`}>
+                <span className={`numeral rounded-md px-1.5 py-0.5 text-xs  ${on ? "bg-white/10 text-mint" : "bg-sand text-ink-2"}`}>
                   {String.fromCharCode(65 + i)}
                 </span>
               </div>
@@ -122,7 +122,7 @@ export function MiniTicket({ called = false, ahead = 3, number = DEMO_NUMBER }: 
   return (
     <div
       className="on-dark overflow-hidden rounded-[18px] p-4 text-white shadow-float transition-[background] duration-700"
-      style={{ background: called ? "linear-gradient(158deg,#0d9b8e,#122c47 80%)" : "linear-gradient(158deg,#1b3a5c,#122c47 50%,#0a1a2b)" }}
+      style={{ background: called ? "linear-gradient(158deg, #00b8c4 0%, #0d7fb0 34%, #123d80 78%, #081c38 100%)" : "linear-gradient(158deg, #1b4f9e 0%, #123d80 34%, #081c38 78%, #061730 100%)" }}
     >
       <div className="flex items-center justify-between">
         <Wordmark tone="dark" height={8} />
@@ -133,11 +133,11 @@ export function MiniTicket({ called = false, ahead = 3, number = DEMO_NUMBER }: 
       </div>
       <p className="mt-3 text-[0.6875rem] text-white/60">{d.landing.demoService}</p>
       <div className="flex items-end justify-between">
-        <RollingNumber value={number} className="numeral text-[2.4rem] font-bold leading-none" />
+        <RollingNumber value={number} className="numeral text-[2.4rem]  leading-none" />
         <AnimatePresence initial={false}>
           {!called && (
             <motion.div key="ahead" className="mb-0.5 text-end" exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }}>
-              <RollingNumber value={num(ahead)} className="numeral text-xl font-semibold text-mint" />
+              <RollingNumber value={num(ahead)} className="numeral text-xl  text-mint" />
               <p className="text-[0.625rem] text-white/60">{d.ticket.ahead}</p>
             </motion.div>
           )}
@@ -179,7 +179,7 @@ export function ScreenLive({ ahead = 3, called = false, current = "A-039" }: { a
         <MiniTicket called={called} ahead={ahead} />
         <div className="mt-3 flex items-center justify-between rounded-[12px] bg-surface px-3 py-2.5 text-xs ring-1 ring-line">
           <span className="text-muted">{d.ticket.current}</span>
-          <RollingNumber value={called ? DEMO_NUMBER : current} className="numeral text-sm font-semibold" />
+          <RollingNumber value={called ? DEMO_NUMBER : current} className="numeral text-sm " />
         </div>
         <AnimatePresence>
           {(called || ahead <= 1) && (

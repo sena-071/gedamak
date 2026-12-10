@@ -100,8 +100,8 @@ export function WalletTicket({
         }`}
         style={{
           background: called
-            ? "linear-gradient(158deg, #0d9b8e 0%, #0a6f68 30%, #122c47 78%)"
-            : "linear-gradient(158deg, #1b3a5c 0%, #122c47 45%, #0a1a2b 100%)",
+            ? "linear-gradient(158deg, #00b8c4 0%, #0d7fb0 34%, #123d80 78%, #081c38 100%)"
+            : "linear-gradient(158deg, #1b4f9e 0%, #123d80 34%, #081c38 78%, #061730 100%)",
         }}
         onPointerMove={(e) => {
           if (reduce || e.pointerType !== "mouse") return;
@@ -134,7 +134,7 @@ export function WalletTicket({
           <div className="mt-1 flex items-end justify-between gap-4">
             <div className="min-w-0">
               <span className="sr-only">{d.ticket.number}</span>
-              <RollingNumber value={number} className={`numeral block whitespace-nowrap font-bold leading-[1.05] ${lg ? "text-[clamp(3rem,20cqw,6.5rem)]" : "text-[clamp(2.5rem,17cqw,3.5rem)]"}`} />
+              <RollingNumber value={number} className={`numeral block whitespace-nowrap  leading-[1.05] ${lg ? "text-[clamp(3rem,20cqw,6.5rem)]" : "text-[clamp(2.5rem,17cqw,3.5rem)]"}`} />
             </div>
             <AnimatePresence mode="popLayout" initial={false}>
               {status === "waiting" && ahead != null && (
@@ -146,7 +146,7 @@ export function WalletTicket({
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.3, ease: ease.out }}
                 >
-                  <RollingNumber value={num(ahead)} className={`numeral font-semibold text-mint ${lg ? "text-4xl" : "text-3xl"}`} />
+                  <RollingNumber value={num(ahead)} className={`numeral  text-mint ${lg ? "text-4xl" : "text-3xl"}`} />
                   <div className="mt-1 text-xs text-white/60">{d.ticket.ahead}</div>
                 </motion.div>
               )}

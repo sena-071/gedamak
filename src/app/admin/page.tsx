@@ -148,7 +148,7 @@ function Dashboard({ instId, data, reload }: { instId: string; data: Live; reloa
             className={`border-line p-5 sm:p-6 ${i > 0 ? "md:border-s" : ""} ${i % 2 === 1 ? "max-md:border-s" : ""} ${i >= 2 ? "max-md:border-t" : ""} ${i === 4 ? "max-md:col-span-2" : ""}`}
           >
             <dt className="text-sm text-muted">{k.label}</dt>
-            <dd className="numeral mt-2 text-[2rem] font-semibold leading-none sm:text-[2.5rem]">
+            <dd className="numeral mt-2 text-[2rem]  leading-none sm:text-[2.5rem]">
               <RollingNumber value={k.value} />
             </dd>
           </motion.div>
@@ -205,7 +205,7 @@ function Dashboard({ instId, data, reload }: { instId: string; data: Live; reloa
                   <tr key={svc.id} className="border-b border-line last:border-0 transition-colors hover:bg-paper/70">
                     <td className="px-6 py-3.5">
                       <div className="flex items-center gap-3">
-                        <span className="numeral grid size-9 shrink-0 place-items-center rounded-[10px] bg-navy text-base font-semibold text-mint" aria-hidden="true">
+                        <span className="numeral grid size-9 shrink-0 place-items-center rounded-[10px] bg-navy text-base  text-mint" aria-hidden="true">
                           {svc.ticket_prefix}
                         </span>
                         {queue ? (
@@ -218,10 +218,10 @@ function Dashboard({ instId, data, reload }: { instId: string; data: Live; reloa
                       </div>
                     </td>
                     <td className="px-3 py-3.5">{status ? <QueueStatusPill status={status} /> : <span className="text-muted">{d.admin.noQueue}</span>}</td>
-                    <td className="numeral px-3 py-3.5 text-end text-base font-semibold">{num(state?.waiting_count ?? stats?.waiting ?? 0)}</td>
+                    <td className="numeral px-3 py-3.5 text-end text-base ">{num(state?.waiting_count ?? stats?.waiting ?? 0)}</td>
                     <td className="px-3 py-3.5">
                       <div className="flex items-center gap-3">
-                        <span className="numeral w-8 text-end text-base font-semibold">{num(served)}</span>
+                        <span className="numeral w-8 text-end text-base ">{num(served)}</span>
                         <span className="h-2 w-28 overflow-hidden rounded-full bg-sand" aria-hidden="true">
                           <motion.span
                             className="block h-full rounded-full bg-teal-ink"
@@ -329,7 +329,7 @@ function HourlyBars({ byHour }: { byHour: Record<string, number> }) {
                     className="pointer-events-none absolute start-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-night px-2.5 py-1.5 text-xs text-white shadow-float"
                     style={{ bottom: `calc(${(p.v / top) * 100}% + 8px)` }}
                   >
-                    <span className="tnum text-white/65">{hh(p.h)}</span> <b className="numeral ms-1 font-semibold">{num(p.v)}</b>
+                    <span className="tnum text-white/65">{hh(p.h)}</span> <b className="numeral ms-1 ">{num(p.v)}</b>
                   </motion.span>
                 )}
               </AnimatePresence>
@@ -375,7 +375,7 @@ function Breakdown({ s }: { s: QueueStats }) {
   return (
     <div className="mt-5">
       <p className="flex items-baseline gap-2">
-        <span className="numeral text-[2.5rem] font-semibold leading-none">{rate == null ? "—" : <RollingNumber value={`${rate}%`} />}</span>
+        <span className="numeral text-[2.5rem]  leading-none">{rate == null ? "—" : <RollingNumber value={`${rate}%`} />}</span>
         <span className="text-sm text-muted">{d.admin.completion}</span>
       </p>
       <ul className="mt-6 space-y-3.5">
@@ -383,7 +383,7 @@ function Breakdown({ s }: { s: QueueStats }) {
           <li key={r.label}>
             <div className="flex items-baseline justify-between text-sm">
               <span className="text-ink-2">{r.label}</span>
-              <span className="numeral font-semibold">{num(r.v)}</span>
+              <span className="numeral ">{num(r.v)}</span>
             </div>
             <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-sand" aria-hidden="true">
               <motion.span

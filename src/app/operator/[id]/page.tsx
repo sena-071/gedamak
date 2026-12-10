@@ -204,7 +204,7 @@ export default function ConsolePage() {
                   exit={reduce ? { opacity: 0 } : { opacity: 0, y: -24, filter: "blur(6px)" }}
                   transition={{ duration: 0.45, ease: ease.out }}
                 >
-                  <p className="numeral text-[clamp(4.5rem,13vw,8.5rem)] font-bold leading-none text-white" dir="ltr">
+                  <p className="numeral text-[clamp(4.5rem,13vw,8.5rem)]  leading-none text-white" dir="ltr">
                     {current.display_number}
                   </p>
                   <p className="tnum mt-4 text-white/65">
@@ -216,7 +216,7 @@ export default function ConsolePage() {
                 </motion.div>
               ) : (
                 <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-                  <p className="numeral text-[clamp(4.5rem,13vw,8.5rem)] font-bold leading-none text-white/12" aria-hidden="true">
+                  <p className="numeral text-[clamp(4.5rem,13vw,8.5rem)]  leading-none text-white/12" aria-hidden="true">
                     —
                   </p>
                   <p className="mt-4 font-display text-xl font-semibold">{d.operator.nobody}</p>
@@ -277,7 +277,7 @@ export default function ConsolePage() {
             {tiles.map((t) => (
               <div key={t.label} className="min-w-0">
                 <dt className="truncate text-xs text-muted">{t.label}</dt>
-                <dd className="numeral mt-1 text-2xl font-semibold">
+                <dd className="numeral mt-1 text-2xl ">
                   <RollingNumber value={t.value} />
                 </dd>
               </div>
@@ -301,7 +301,7 @@ export default function ConsolePage() {
                     transition={{ duration: 0.3, ease: ease.out }}
                     className={`flex items-center justify-between rounded-md px-3.5 py-2.5 ${i === 0 ? "bg-mint-soft" : "bg-paper"}`}
                   >
-                    <span className="numeral text-lg font-semibold" dir="ltr">
+                    <span className="numeral text-lg " dir="ltr">
                       {t.display_number}
                     </span>
                     <span className="tnum text-xs text-muted">
