@@ -3,8 +3,15 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Hero } from "@/components/landing/Hero";
 import { Intro } from "@/components/landing/Intro";
 import { QrShowcase } from "@/components/landing/QrShowcase";
-import { Benefits, Closing, Problem, Sectors, Showcase, Steps, Transform } from "@/components/landing/Sections";
+import { Story } from "@/components/landing/Story";
+import { Benefits, Closing, Problem, Sectors, Showcase, Transform } from "@/components/landing/Sections";
 
+/*
+ * The story in order: the promise (hero), the idea in one board (intro), why
+ * waiting hurts (problem, the same morning twice), how you start on site (QR),
+ * how a ticket lives (the scroll story), where it works (institutions), what
+ * each side gains (benefits), the product itself (showcase), the invitation.
+ */
 export default function LandingPage() {
   return (
     <>
@@ -13,12 +20,12 @@ export default function LandingPage() {
         <Hero />
         <Intro />
         <Problem />
-        <QrShowcase />
         <Transform />
-        <Steps />
+        <QrShowcase />
+        <Story />
         <Sectors />
-        <Showcase />
         <Benefits />
+        <Showcase />
         <Closing />
       </main>
       <Footer />

@@ -367,6 +367,11 @@
   0%, 100% { translate: 0 0; }
   50% { translate: 0 -14px; }
 }
+@keyframes scroll-cue {
+  0% { transform: translateY(0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(12px); opacity: 0; }
+}
 @keyframes beam-sweep {
   0% { transform: translateX(-120%) skewX(-18deg); }
   100% { transform: translateX(320%) skewX(-18deg); }
@@ -448,20 +453,20 @@
 }
 /* Untyped navigation: the old page lets go quickly, the new one settles in. */
 ::view-transition-old(.page) {
-  animation: 160ms var(--ease-in) both vt-out;
+  animation: 150ms var(--ease-in) both vt-out;
 }
 ::view-transition-new(.page) {
-  animation: 440ms var(--ease-out) 90ms both vt-in;
+  animation: 460ms var(--ease-out) 130ms both vt-in;
 }
 /* Forward goes with the reading direction, back against it; mirrored in Arabic. */
 ::view-transition-old(.nav-forward),
 ::view-transition-old(.nav-back),
 ::view-transition-old(.ticket-issue) {
-  animation: 170ms var(--ease-in) both vt-slide-out;
+  animation: 150ms var(--ease-in) both vt-slide-out;
 }
 ::view-transition-new(.nav-forward),
 ::view-transition-new(.nav-back) {
-  animation: 440ms var(--ease-out) 70ms both vt-slide-in;
+  animation: 460ms var(--ease-out) 130ms both vt-slide-in;
 }
 ::view-transition-old(.nav-forward) { --vt-x: -44px; }
 ::view-transition-new(.nav-forward) { --vt-x: 44px; }

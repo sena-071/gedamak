@@ -342,7 +342,8 @@ function ScreenFollow({ called = false }: { called?: boolean }) {
 
 /* ───────────────────────── How it works (interactive) ───────────────────────── */
 
-export function Steps() {
+/** The tabbed three steps. Inside the scroll story it is the light version (phones, reduced motion, no WebGL). */
+export function Steps({ embedded = false }: { embedded?: boolean }) {
   const { d, dir } = useI18n();
   const [i, setI] = useState(0);
   const [from, setFrom] = useState(0);
@@ -364,12 +365,16 @@ export function Steps() {
   };
   const sign = (i > from ? 1 : -1) * (dir === "rtl" ? -1 : 1);
   const screens = [<ScreenChoose key="c" />, <ScreenTicket key="t" />, <ScreenFollow key="f" />];
+  const Wrap = embedded ? "div" : "section";
+  const wrapProps = embedded
+    ? { className: "py-24 sm:py-32" }
+    : { id: "how", className: "scroll-mt-20 py-24 sm:py-32", "aria-labelledby": "how-title" };
 
   return (
-    <section id="how" className="scroll-mt-20 py-24 sm:py-32" aria-labelledby="how-title">
+    <Wrap {...wrapProps}>
       <div className="wrap grid items-center gap-14 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <Head id="how-title" title={d.landing.stepsTitle} />
+          <Head id={embedded ? "how-title-alt" : "how-title"} title={d.landing.stepsTitle} />
           <div role="tablist" aria-label={d.landing.stepsTitle} aria-orientation="vertical" className="mt-10 space-y-2" onKeyDown={onKey}>
             {d.landing.steps.map((s, n) => {
               const on = n === i;
@@ -452,7 +457,7 @@ export function Steps() {
           </div>
         </div>
       </div>
-    </section>
+    </Wrap>
   );
 }
 
