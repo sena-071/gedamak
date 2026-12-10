@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/Button";
 import { Empty, ErrorNote, LiveIndicator, QueueStatusPill, Skeleton } from "@/components/ui/bits";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 import { useToast } from "@/components/ui/Toast";
+import { ReceptionQr } from "@/components/admin/ReceptionQr";
 
 /**
  * Institution dashboard. Every figure comes from rpc institution_stats and
@@ -268,6 +269,8 @@ function Dashboard({ instId, data, reload }: { instId: string; data: Live; reloa
           </table>
         </div>
       </section>
+
+      <ReceptionQr instId={instId} name={nameOf(lang, catalog.data?.institutions.find((i) => i.id === instId)) || "GEDAMAK"} />
     </div>
   );
 }

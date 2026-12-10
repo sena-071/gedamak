@@ -2,11 +2,14 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import ar from "./ar";
+import en from "./en";
 import fr, { type Dict } from "./fr";
 
-export type Lang = "fr" | "ar";
+export type Lang = "fr" | "ar" | "en";
+export const LANGS: readonly Lang[] = ["ar", "fr", "en"];
+const isLang = (v: unknown): v is Lang => v === "fr" || v === "ar" || v === "en";
 export const LANG_KEY = "gedamak.lang";
-const dicts: Record<Lang, Dict> = { fr, ar };
+const dicts: Record<Lang, Dict> = { fr, ar, en };
 
 interface I18n {
   lang: Lang;
@@ -29,7 +32,10 @@ const Ctx = createContext<I18n | null>(null);
 const langListeners = new Set<() => void>();
 let currentLang: Lang | null = null;
 const readLang = (): Lang => {
-  if (currentLang === null) currentLang = document.documentElement.lang === "ar" ? "ar" : "fr";
+  if (currentLang === null) {
+    const l = document.documentElement.lang;
+    currentLang = isLang(l) ? l : "fr";
+  }
   return currentLang;
 };
 const subscribeLang = (cb: () => void) => {
@@ -58,7 +64,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, [lang]);
 
   const value = useMemo<I18n>(() => {
-    const locale = lang === "ar" ? "ar-MR-u-nu-latn" : "fr-FR";
+    // English uses en-GB: 24-hour clock and day-month order, as at the counter.
+    const locale = lang === "ar" ? "ar-MR-u-nu-latn" : lang === "en" ? "en-GB" : "fr-FR";
     const nf = new Intl.NumberFormat(locale);
     const tf = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
     const dtf = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -83,4 +90,4 @@ export function useI18n() {
 }
 
 /** Runs before paint so Arabic visitors never see an LTR flash. */
-export const langBootScript = `try{var l=localStorage.getItem("${LANG_KEY}");if(!l){l=(navigator.language||"").slice(0,2)==="ar"?"ar":"fr"}var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr"}catch(e){}`;
+export const langBootScript = `try{var l=localStorage.getItem("${LANG_KEY}");if(l!=="ar"&&l!=="fr"&&l!=="en"){var n=(navigator.language||"").slice(0,2);l=n==="ar"||n==="en"?n:"fr"}var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr"}catch(e){}`;

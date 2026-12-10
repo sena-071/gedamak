@@ -73,13 +73,13 @@ const fr = {
     introKicker: "GEDAMAK",
     introTitle: "La file d’attente reste au guichet. Vous, non.",
     introLead: "L’établissement vous donne un numéro unique. Votre téléphone le suit en direct et vous prévient quand votre tour approche.",
-    introFacts: ["Rien à installer : tout se passe dans le navigateur.", "En arabe et en français, sur tous les écrans.", "Le numéro est attribué par l’établissement, jamais par l’application."],
+    introFacts: ["Rien à installer : tout se passe dans le navigateur.", "En arabe, en français et en anglais, sur tous les écrans.", "Le numéro est attribué par l’établissement, jamais par l’application."],
     qrKicker: "Sur place",
     qrLines: ["Scannez.", "Réservez.", "Gagnez du temps."],
     qrLead: "À l’accueil, le code QR de l’établissement ouvre sa page GEDAMAK. Choisissez le service : votre numéro arrive sur votre téléphone, et vous attendez où vous voulez.",
     qrSteps: ["Scannez le code affiché à l’accueil", "Choisissez votre service", "Recevez votre numéro et suivez la file"],
     qrArt: "Illustration décorative : une plaque de verre portant un code QR stylisé et le logo GEDAMAK.",
-    heroFact: "Sans application à installer, en arabe et en français.",
+    heroFact: "Sans application à installer, en arabe, en français et en anglais.",
     ctaTicket: "Prendre un ticket",
     ctaHow: "Voir le fonctionnement",
     boardLabel: "Appel en cours",
@@ -155,7 +155,7 @@ const fr = {
     citizenItems: [
       { t: "Moins de temps sur place", d: "Vous venez quand la file arrive à vous." },
       { t: "Votre tour, suivi à distance", d: "Rang et attente estimée, mis à jour en direct." },
-      { t: "Un numéro qui ne se perd pas", d: "Il reste dans votre compte, en arabe et en français." },
+      { t: "Un numéro qui ne se perd pas", d: "Il reste dans votre compte, en arabe, en français ou en anglais." },
     ],
     institutionItems: [
       { t: "Des salles d’attente apaisées", d: "Les usagers arrivent au fil des appels." },
@@ -400,6 +400,12 @@ const fr = {
     noAccess: "Ce tableau est réservé aux administrateurs d’établissement.",
     completion: "Taux de service",
     funnel: "Répartition des tickets",
+    qrTitle: "Code QR d’accueil",
+    qrLead: "Imprimez ce code et affichez-le à l’accueil. Il ouvre la page de l’établissement dans GEDAMAK : chacun y choisit son service et prend son numéro depuis son téléphone.",
+    qrDownload: "Télécharger le code (SVG)",
+    qrCopy: "Copier le lien",
+    qrCopied: "Lien copié",
+    qrAlt: (name: string) => `Code QR vers la page de ${name} dans GEDAMAK`,
   },
 };
 

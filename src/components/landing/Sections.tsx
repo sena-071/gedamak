@@ -654,9 +654,10 @@ export function Benefits() {
 /* ───────────────────────── Closing ───────────────────────── */
 
 export function Closing() {
-  const { d, dir } = useI18n();
-  const align = { textAlign: dir === "rtl" ? ("right" as const) : ("left" as const) };
+  const { d, dir, lang } = useI18n();
   const { user } = useAuth();
+  // The signature line is always the other script: Arabic under a Latin heading, French under an Arabic one.
+  const sig = lang === "ar" ? { lang: "fr", dir: "ltr" as const, text: "Votre temps compte. Une nouvelle façon d’attendre." } : { lang: "ar", dir: "rtl" as const, text: "وقتك يستحق الأفضل." };
   return (
     <section className="on-dark relative isolate overflow-hidden bg-night text-white" aria-labelledby="close-title">
       <div aria-hidden="true" className="dot-field absolute inset-0 -z-10" />
@@ -668,12 +669,12 @@ export function Closing() {
         042
       </span>
       <div className="wrap py-24 sm:py-32">
-        <p lang="ar" dir="rtl" style={align} className="font-display text-3xl font-semibold text-mint">
-          وقتك مهم، وانتظارك أصبح أكثر ذكاءً.
-        </p>
-        <h2 id="close-title" lang="fr" dir="ltr" style={align} className="mt-3 text-3xl text-white">
-          Votre temps compte. Attendez autrement.
+        <h2 id="close-title" className="text-3xl text-white">
+          {d.brand.slogan}
         </h2>
+        <p lang={sig.lang} dir={sig.dir} style={{ textAlign: dir === "rtl" ? "right" : "left" }} className="mt-3 text-2xl text-mint">
+          {sig.text}
+        </p>
         <div className="mt-14 flex flex-col gap-6 border-t border-white/12 pt-8 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-display text-xl font-semibold">{d.landing.closeTitle}</p>

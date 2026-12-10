@@ -7,9 +7,10 @@ import { useI18n, type Lang } from "@/lib/i18n/I18nProvider";
 const opts: { id: Lang; label: string; name: string }[] = [
   { id: "ar", label: "عربي", name: "العربية" },
   { id: "fr", label: "FR", name: "Français" },
+  { id: "en", label: "EN", name: "English" },
 ];
 
-/** Two-way language switch; the pill slides between scripts. */
+/** Three-way language switch; the pill slides between languages. */
 export function LangSwitch({ tone = "light" }: { tone?: "light" | "dark" }) {
   const { lang, setLang, d } = useI18n();
   const uid = useId();
