@@ -9,13 +9,13 @@ import { Steps } from "./Sections";
 /*
  * "How it works" as the page's signature scroll sequence (desktop, motion
  * allowed, WebGL available): a pinned stage where a phone releases glass
- * cubes that assemble into a QR, get scanned, separate and rebuild into a
- * ticket whose turn comes. The captions beside it are the real content and
+ * cubes that converge into a modelled glass ticket, whose number resolves,
+ * whose position counts down, and whose turn comes. The captions beside it are the real content and
  * stay readable as a list. Everywhere else the tabbed three steps stand in.
  * The whole sequence is labelled as an illustrative demonstration.
  */
 
-const STOPS = [0, 0.5, 0.72, 0.88];
+const STOPS = [0, 0.3, 0.58, 0.84];
 const stepAt = (p: number) => (p >= STOPS[3] ? 3 : p >= STOPS[2] ? 2 : p >= STOPS[1] ? 1 : 0);
 
 export function Story() {
@@ -45,12 +45,16 @@ export function Story() {
       service: d.landing.demoService,
       waiting: d.institution.waiting(4),
       cta: d.landing.ctaTicket,
-      yourNumber: d.landing.yourNumber,
-      ahead: d.landing.ahead,
-      yourTurn: d.landing.yourTurn,
-      goTo: d.landing.goTo(3),
       demo: d.landing.boardDemo,
-      issued: d.landing.issued,
+      title: d.landing.ticket3d.title,
+      position: d.landing.ticket3d.position,
+      eta: d.landing.ticket3d.eta,
+      live: d.landing.ticket3d.live,
+      stepWaiting: d.landing.ticket3d.waiting,
+      stepSoon: d.landing.ticket3d.soon,
+      stepTurn: d.landing.ticket3d.turn,
+      ordinal: d.landing.ticket3d.ordinal,
+      minutes: d.landing.ticket3d.minutes,
     }),
     [d],
   );
