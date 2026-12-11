@@ -2,15 +2,19 @@ import type { Ref } from "react";
 import { preload } from "react-dom";
 
 /*
- * The two supplied GEDAMAK renders, served as AVIF and WebP at three widths
- * (generated from the originals in public/images, which are kept as supplied).
- * Plain <picture> on purpose: the files are already optimised and static, so
- * they come straight from the CDN with no runtime image work.
+ * The supplied GEDAMAK renders, served as AVIF and WebP at three widths
+ * (generated from the originals in public/images, which are kept as supplied;
+ * never wider than the original). Plain <picture> on purpose: the files are
+ * already optimised and static, so they come straight from the CDN with no
+ * runtime image work.
  */
-export type ArtName = "gedamak-hero-phone" | "gedamak-hero-qr";
+const ART = {
+  "gedamak-hero-phone": { widths: [720, 1080, 1448], w: 1448, h: 1086 },
+  "gedamak-hero-ticket": { widths: [720, 1080, 1280], w: 1280, h: 960 },
+} as const;
+export type ArtName = keyof typeof ART;
 
-const WIDTHS = [720, 1080, 1448] as const;
-const set = (name: ArtName, ext: "avif" | "webp") => WIDTHS.map((w) => `/images/${name}-${w}.${ext} ${w}w`).join(", ");
+const set = (name: ArtName, ext: "avif" | "webp") => ART[name].widths.map((w) => `/images/${name}-${w}.${ext} ${w}w`).join(", ");
 
 export function ArtImage({
   name,
@@ -29,7 +33,7 @@ export function ArtImage({
   imgRef?: Ref<HTMLImageElement>;
 }) {
   if (priority) {
-    preload(`/images/${name}-1448.avif`, { as: "image", imageSrcSet: set(name, "avif"), imageSizes: sizes, type: "image/avif", fetchPriority: "high" });
+    preload(`/images/${name}-${ART[name].w}.avif`, { as: "image", imageSrcSet: set(name, "avif"), imageSizes: sizes, type: "image/avif", fetchPriority: "high" });
   }
   return (
     <picture>
@@ -39,8 +43,8 @@ export function ArtImage({
         ref={imgRef}
         src={`/images/${name}.jpg`}
         alt={alt}
-        width={1448}
-        height={1086}
+        width={ART[name].w}
+        height={ART[name].h}
         sizes={sizes}
         decoding="async"
         loading={priority ? "eager" : "lazy"}

@@ -6,18 +6,17 @@ import { useRef, useState } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { Particles } from "@/components/three/Particles";
-import { GlassCube } from "@/components/three/GlassCube";
-import { HeroScene } from "@/components/three/HeroScene";
+import { TicketScene } from "@/components/three/TicketScene";
 import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { ArtImage } from "./ArtImage";
 
 /*
- * The cinematic hero. The supplied phone render is the subject; around it sit
- * separate layers that move on their own: breathing light behind and over the
- * device, a scan beam registered on the QR in the render, a pulsing pedestal,
- * glass cubes in front at three depths, and a particle field. The device leans
- * toward the pointer, floats, and recedes as the page scrolls on.
+ * The cinematic hero. Its subject is the GEDAMAK glass ticket: the supplied
+ * artwork paints first, then a modelled three.js ticket takes its place,
+ * assembles itself and runs an illustrative queue (labelled as a demonstration
+ * on the ticket), turning toward the pointer. Without WebGL or with reduced
+ * motion the artwork stays, leaning toward the pointer in CSS.
  * Entrances are CSS keyframes, so the text and the image paint before hydration.
  */
 export function Hero() {
@@ -27,7 +26,7 @@ export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const img = useRef<HTMLImageElement>(null);
   const pointer = useRef({ x: 0, y: 0, active: false });
-  // true once the three.js scene has drawn: it takes over the render, the cubes and the tilt
+  // true once the three.js ticket has drawn: it takes over from the artwork and its tilt
   const [gl, setGl] = useState(false);
   const side = dir === "rtl" ? -1 : 1;
 
@@ -51,13 +50,9 @@ export function Hero() {
   const ly = useTransform(py, (v) => `${(v + 0.5) * 100}%`);
   const cursorLight = useMotionTemplate`radial-gradient(38rem 30rem at ${lx} ${ly}, rgb(22 139 255 / 0.16), transparent 70%)`;
 
-  // Layers move by depth: light behind moves against the pointer, cubes in front with it
+  // The light behind the ticket moves against the pointer
   const backX = useTransform(px, (v) => v * -26);
   const backY = useTransform(py, (v) => v * -18);
-  const nearX = useTransform(px, (v) => v * 34);
-  const nearY = useTransform(py, (v) => v * 24);
-  const nearestX = useTransform(px, (v) => v * 60);
-  const nearestY = useTransform(py, (v) => v * 42);
 
   const lines = d.landing.heroLines;
 
@@ -89,7 +84,7 @@ export function Hero() {
       }}
     >
       {/* Atmosphere: the render's own light, continued into the page */}
-      <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[radial-gradient(60rem_42rem_at_72%_48%,#0a2a5c_0%,#061730_45%,transparent_75%)] rtl:bg-[radial-gradient(60rem_42rem_at_28%_48%,#0a2a5c_0%,#061730_45%,transparent_75%)]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[radial-gradient(60rem_42rem_at_72%_48%,#03183a_0%,#041430_45%,transparent_75%)] rtl:bg-[radial-gradient(60rem_42rem_at_28%_48%,#03183a_0%,#041430_45%,transparent_75%)]" />
       {!reduce && <motion.div aria-hidden="true" className="absolute inset-0 -z-10 max-lg:hidden" style={{ background: cursorLight }} />}
       <Particles paused={!!reduce} className="-z-10 opacity-70" />
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-night" />
@@ -112,50 +107,34 @@ export function Hero() {
           </h1>
         </div>
 
-        {/* The device: about 60% of the composition on large screens, bleeding to the page edge */}
+        {/* The ticket: about 60% of the composition on large screens, bleeding to the page edge */}
         <div className="relative -mx-[clamp(1.125rem,4vw,2.5rem)] lg:absolute lg:inset-y-0 lg:end-[calc((100%-100vw)/2)] lg:start-[38%] lg:mx-0 lg:flex lg:items-center">
           <motion.div className="relative w-full [perspective:1600px]" style={reduce ? undefined : { scale: sScale, y: sY, opacity: sFade }}>
-            {/* light behind the device, against the pointer */}
+            {/* light behind the ticket, against the pointer */}
             <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0" style={reduce ? undefined : { x: backX, y: backY }}>
-              <div className="glow-breathe absolute left-[30%] top-[18%] size-[46%] rounded-full bg-electric/30 blur-[90px]" />
-              <div className="glow-breathe absolute right-[8%] top-[10%] size-[34%] rounded-full bg-teal/20 blur-[90px] [animation-delay:-3s]" />
+              <div className="glow-breathe absolute left-[28%] top-[14%] size-[46%] rounded-full bg-electric/30 blur-[90px]" />
+              <div className="glow-breathe absolute right-[10%] top-[30%] size-[32%] rounded-full bg-teal/20 blur-[90px] [animation-delay:-3s]" />
             </motion.div>
 
             <motion.div className="relative [transform-style:preserve-3d]" style={reduce || gl ? undefined : { rotateX, rotateY }}>
               <div className="art-float">
-                <div className="art-in relative aspect-square overflow-hidden sm:aspect-[1448/1086] sm:overflow-visible">
-                  <div className={`art-mask absolute inset-0 transition-opacity duration-700 sm:relative sm:inset-auto ${gl ? "sm:opacity-0" : ""}`}>
+                <div className="art-in relative aspect-[4/3]">
+                  <div className={`art-mask absolute inset-0 transition-opacity duration-700 ${gl ? "opacity-0" : ""}`}>
                     <ArtImage
-                      name="gedamak-hero-phone"
+                      name="gedamak-hero-ticket"
                       alt={d.landing.heroArt}
                       sizes="(min-width: 1024px) 62vw, 100vw"
                       priority
                       imgRef={img}
-                      className="block h-full w-full object-cover object-[46%_50%] sm:h-auto"
+                      className="block h-full w-full object-cover"
                     />
                   </div>
-                  {/* the same render in three.js, on its depth, with glass cubes in real space (640px and up) */}
-                  <HeroScene image={img} depthSrc="/images/gedamak-hero-phone-depth.png" pointer={pointer} getScroll={() => scrollYProgress.get()} rtl={dir === "rtl"} onReady={setGl} />
-                  {/* light over the device, screen-blended so it reads as glow on the glass */}
-                  <div aria-hidden="true" className="glow-breathe pointer-events-none absolute left-[30%] top-[22%] h-[48%] w-[38%] sm:hidden rounded-full bg-[radial-gradient(closest-side,rgb(22_139_255/0.35),transparent)] mix-blend-screen [animation-delay:-1.5s]" />
-                  {/* scan beam, registered on the QR in the render */}
-                  <div aria-hidden="true" className="pointer-events-none absolute left-[34%] top-[30%] h-[28%] w-[35%] -rotate-[4deg] overflow-hidden mix-blend-screen sm:hidden">
-                    <span className="scan-beam absolute inset-x-0 h-[3px] rounded-full bg-[linear-gradient(90deg,transparent,#00dfdb_30%,#e8ffff_50%,#00dfdb_70%,transparent)] shadow-[0_0_18px_4px_rgb(0_223_219/0.55)]" />
-                  </div>
-                  {/* the pedestal answers with a slow pulse */}
-                  <span aria-hidden="true" className="ring-pulse pointer-events-none absolute left-[2%] top-[83%] h-[9%] w-full sm:hidden rounded-[50%] border border-teal/50 mix-blend-screen" />
+                  {/* the same ticket, modelled in three.js */}
+                  <TicketScene pointer={pointer} getScroll={() => scrollYProgress.get()} onReady={setGl} />
+                  {/* the artwork's pedestal answers with a slow pulse, while the artwork is what shows */}
+                  {!gl && <span aria-hidden="true" className="ring-pulse pointer-events-none absolute left-[14%] top-[83%] h-[8%] w-[72%] rounded-[50%] border border-teal/50 mix-blend-screen" />}
                 </div>
               </div>
-
-              {/* glass cubes in front of the render, each at its own depth */}
-              <motion.div aria-hidden="true" className={`pointer-events-none absolute inset-0 max-sm:hidden ${gl ? "hidden" : ""}`} style={reduce ? undefined : { x: nearX, y: nearY }}>
-                <GlassCube size={30} hue="blue" spin={16} delay={2} className="cube-drift absolute right-[9%] top-[60%]" />
-                <GlassCube size={18} hue="teal" spin={11} delay={5} className="cube-drift absolute right-[19%] top-[8%] [animation-delay:-2s]" />
-              </motion.div>
-              <motion.div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${gl ? "sm:hidden" : ""}`} style={reduce ? undefined : { x: nearestX, y: nearestY }}>
-                <GlassCube size={46} hue="teal" spin={18} className="cube-drift absolute right-[4%] top-[30%] [animation-delay:-4s]" />
-                <GlassCube size={22} hue="blue" spin={13} delay={7} className="cube-drift absolute left-[16%] top-[68%] max-sm:hidden [animation-delay:-1s]" />
-              </motion.div>
             </motion.div>
           </motion.div>
         </div>

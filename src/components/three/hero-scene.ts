@@ -3,7 +3,8 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 /*
- * The hero as a three.js scene. The supplied render lies on a finely divided
+ * The phone render as a three.js scene (the landing page's "on your phone"
+ * section). The supplied render lies on a finely divided
  * plane whose vertices the hand-authored depth map pushes forward or back, so
  * the phone really stands off its background: when the camera moves with the
  * pointer, near and far parts shift against each other and the phone occludes
@@ -11,8 +12,8 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
  * onto the flat image (each vertex is scaled back by its depth), so the switch
  * from the page's <img> is seamless. The plane's shader keeps the light work of
  * the earlier pass: rim light on the edges facing the pointer, a glass band,
- * a pool of light under the cursor, the pedestal's wave and the scan over the
- * on-screen QR; its edges fade exactly like the image's CSS mask.
+ * a pool of light under the cursor and the pedestal's wave; its edges fade
+ * exactly like the image's CSS mask.
  *
  * Glass cubes are one InstancedMesh with physical material: some float in
  * front, some sit between the background and the phone and disappear behind
@@ -90,11 +91,7 @@ void main() {
   float w = fract(uTime * 0.16);
   float ring = exp(-pow((r - w * 0.62) * 26.0, 2.0)) * (1.0 - w) * 0.42 * (1.0 - smoothstep(0.52, 0.66, d)) * step(0.6, s.y);
 
-  float qr = smoothstep(0.845, 0.86, d);
-  float ys = 0.325 + 0.255 * (0.5 - 0.5 * cos(uTime * 1.25));
-  float line = exp(-pow((s.y - ys - (s.x - 0.5) * 0.03) * 230.0, 2.0)) * qr;
-
-  col += rim + spec * vec3(0.86, 0.95, 1.0) + pool * vec3(0.09, 0.55, 1.0) + ring * vec3(0.0, 0.87, 0.86) + line * 0.55 * vec3(0.6, 1.0, 1.0);
+  col += rim + spec * vec3(0.86, 0.95, 1.0) + pool * vec3(0.09, 0.55, 1.0) + ring * vec3(0.0, 0.87, 0.86);
 
   // the same soft edges as the image's CSS mask
   float a = clamp(s.x / 0.13, 0.0, 1.0) * clamp((1.0 - s.x) / 0.13, 0.0, 1.0)
