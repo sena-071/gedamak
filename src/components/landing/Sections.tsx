@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
-import { ArrowRight, BellRing, Check, Clock3, EyeOff, Ticket as TicketIcon, Users } from "lucide-react";
+import { ArrowRight, BellRing, Check, Clock3, Users } from "lucide-react";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -17,108 +17,6 @@ function Head({ id, title, lead, tone = "light", className = "" }: { id?: string
       <h2 id={id} className={`text-3xl ${tone === "dark" ? "text-white" : "text-ink"}`}>{title}</h2>
       {lead && <p className={`mt-4 text-lg ${tone === "dark" ? "text-white/65" : "text-muted"}`}>{lead}</p>}
     </div>
-  );
-}
-
-/* ───────────────────────── Problem ───────────────────────── */
-
-export function Problem() {
-  const { d } = useI18n();
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-20% 0px" });
-  const reduce = useReducedMotion();
-  const icons = [EyeOff, Users, TicketIcon];
-  // A waiting room: 6 rows of 10 seats. Most fill as the morning goes on.
-  const seats = Array.from({ length: 60 }, (_, i) => i);
-  const empty = new Set([7, 18, 29, 44, 51, 58, 59]);
-
-  return (
-    <section className="py-24 sm:py-32" aria-labelledby="problem-title">
-      <div className="wrap grid items-center gap-14 lg:grid-cols-12">
-        <div className="lg:col-span-6">
-          <h2 id="problem-title" className="max-w-[18ch] text-3xl">
-            {d.landing.problemTitle}
-          </h2>
-          <p className="mt-5 max-w-xl text-lg text-muted">{d.landing.problemLead}</p>
-          <ul className="mt-10 divide-y divide-line border-y border-line">
-            {d.landing.problemPoints.map((p, i) => {
-              const Icon = icons[i];
-              return (
-                <li key={p.t} className="flex gap-4 py-5">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-md bg-sand text-ink">
-                    <Icon className="size-[18px]" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-semibold">{p.t}</p>
-                    <p className="mt-0.5 text-muted">{p.d}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        <div ref={ref} className="lg:col-span-6" aria-hidden="true">
-          <div className="relative overflow-hidden rounded-xl bg-surface p-6 shadow-card ring-1 ring-line sm:p-8">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <AnalogClock run={inView && !reduce} />
-                <div>
-                  <p className="font-display text-lg font-semibold">{d.landing.before}</p>
-                  <p className="tnum text-sm text-muted">07:30 → 10:52</p>
-                </div>
-              </div>
-              <span className="numeral rounded-md bg-sand px-3 py-2 text-2xl  text-ink-2">N° 087</span>
-            </div>
-            <div className="mt-8 grid grid-cols-10 gap-1.5 sm:gap-2">
-              {seats.map((i) => (
-                <motion.span
-                  key={i}
-                  className={`aspect-square rounded-[5px] ${empty.has(i) ? "bg-sand" : "bg-navy"}`}
-                  initial={{ opacity: 0.12, scale: 0.6 }}
-                  animate={inView || reduce ? { opacity: empty.has(i) ? 1 : 0.85 - (i % 10) * 0.035, scale: 1 } : undefined}
-                  transition={{ duration: 0.4, ease: ease.out, delay: 0.2 + ((i * 37) % 60) * 0.018 }}
-                />
-              ))}
-            </div>
-            <div className="mt-6 h-2 overflow-hidden rounded-full bg-sand">
-              <motion.div
-                className="hatch h-full rounded-full bg-sand"
-                initial={{ width: "6%" }}
-                animate={inView || reduce ? { width: "100%" } : undefined}
-                transition={{ duration: 2.4, ease: ease.inOut, delay: 0.3 }}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function AnalogClock({ run }: { run: boolean }) {
-  return (
-    <svg viewBox="0 0 48 48" className="size-12 text-ink" aria-hidden="true">
-      <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="3" />
-      {[0, 90, 180, 270].map((a) => (
-        <line key={a} x1="24" y1="6" x2="24" y2="9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" transform={`rotate(${a} 24 24)`} />
-      ))}
-      <motion.line
-        x1="24" y1="24" x2="24" y2="12" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
-        style={{ originX: "24px", originY: "24px" }}
-        initial={{ rotate: 45 }}
-        animate={run ? { rotate: 45 + 360 * 3 + 95 } : undefined}
-        transition={{ duration: 2.6, ease: ease.inOut, delay: 0.3 }}
-      />
-      <motion.line
-        x1="24" y1="24" x2="24" y2="16" stroke="var(--color-teal-ink)" strokeWidth="3" strokeLinecap="round"
-        style={{ originX: "24px", originY: "24px" }}
-        initial={{ rotate: 225 }}
-        animate={run ? { rotate: 225 + 100 } : undefined}
-        transition={{ duration: 2.6, ease: ease.inOut, delay: 0.3 }}
-      />
-      <circle cx="24" cy="24" r="2.5" fill="currentColor" />
-    </svg>
   );
 }
 
@@ -175,7 +73,7 @@ export function Transform() {
   const onSite = { before: 202, after: 12 };
 
   return (
-    <section className="border-y border-line bg-surface py-24 sm:py-32" aria-labelledby="transform-title">
+    <section className="border-b border-line bg-surface py-24 sm:py-32" aria-labelledby="transform-title">
       <div className="wrap">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <h2 id="transform-title" className="max-w-[20ch] text-3xl">

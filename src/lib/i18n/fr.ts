@@ -107,14 +107,36 @@ const fr = {
       minutes: (n: number) => `${n} min`,
     },
     advance: "Faire avancer la file",
-    problemKicker: "Le problème",
-    problemTitle: "Des heures sur place pour quelques minutes au guichet.",
-    problemLead:
-      "On arrive tôt pour garder sa place, sans savoir quand on sera appelé, ni si l’on peut s’absenter un instant.",
-    problemPoints: [
-      { t: "Aucune visibilité", d: "Impossible de savoir combien de personnes passent avant vous." },
-      { t: "Une salle saturée", d: "Tout le monde attend au même endroit, au même moment." },
-      { t: "Un ticket papier", d: "Il se perd, s’efface et oblige à rester à portée de voix." },
+    waitTitle: "L’attente appartient au passé.",
+    waitLead: "Ne perdez plus votre temps dans une file. Gardez votre place, où que vous soyez.",
+    waitRail: "Les trois temps de l’histoire",
+    waitActs: [
+      {
+        k: "Aujourd’hui",
+        t: "Des heures sur place pour quelques minutes au guichet.",
+        d: "On arrive tôt pour garder sa place, sans savoir quand on sera appelé, ni si l’on peut s’absenter un instant.",
+      },
+      {
+        k: "Le passage",
+        t: "Le ticket papier devient numérique.",
+        d: "La file existe toujours, mais elle quitte la salle : votre place tient désormais dans votre téléphone.",
+      },
+      {
+        k: "Avec GEDAMAK",
+        t: "Tout ce qu’il faut pour attendre ailleurs.",
+        d: "",
+      },
+    ],
+    waitFeatures: [
+      { t: "Ticket à distance", d: "Pris en ligne, avant de vous déplacer." },
+      { t: "Position en direct", d: "Les personnes devant vous, mises à jour en temps réel." },
+      { t: "Temps estimé", d: "Une estimation qui suit l’avancée de la file." },
+      { t: "Libre d’attendre ailleurs", d: "Au café, chez vous ou dehors, et de retour à temps." },
+    ],
+    waitArt: [
+      "Illustration : une salle d’attente pleine, des personnes en file devant un guichet, des tickets papier en l’air et une horloge qui tourne.",
+      "Illustration : les tickets papier se changent en particules lumineuses qui rejoignent un téléphone.",
+      "Illustration de démonstration : le téléphone affiche un ticket numérique ; autour, des personnes attendent au café, chez elles et dans un parc.",
     ],
     transformTitle: "La même matinée, vécue de deux façons.",
     transformNote: "Scénario illustratif",

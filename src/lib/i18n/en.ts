@@ -110,13 +110,36 @@ const en: Dict = {
       minutes: (n: number) => `${n} min`,
     },
     advance: "Move the queue forward",
-    problemKicker: "The problem",
-    problemTitle: "Hours on site for a few minutes at the counter.",
-    problemLead: "People arrive early to hold their place, never knowing when they will be called, or whether they can step out for a moment.",
-    problemPoints: [
-      { t: "No visibility", d: "There is no way to know how many people are ahead of you." },
-      { t: "A crowded room", d: "Everyone waits in the same place, at the same time." },
-      { t: "A paper ticket", d: "It gets lost, fades, and keeps you within earshot." },
+    waitTitle: "Waiting in line is a thing of the past.",
+    waitLead: "Stop losing your time in a queue. Keep your place, wherever you are.",
+    waitRail: "The story in three parts",
+    waitActs: [
+      {
+        k: "Today",
+        t: "Hours on site for a few minutes at the counter.",
+        d: "People arrive early to hold their place, never knowing when they will be called, or whether they can step out for a moment.",
+      },
+      {
+        k: "The shift",
+        t: "The paper ticket goes digital.",
+        d: "The queue is still there, but it leaves the room: your place now fits in your phone.",
+      },
+      {
+        k: "With GEDAMAK",
+        t: "Everything you need to wait somewhere else.",
+        d: "",
+      },
+    ],
+    waitFeatures: [
+      { t: "Remote ticket", d: "Booked online, before you travel." },
+      { t: "Live position", d: "The people ahead of you, updated in real time." },
+      { t: "Estimated time", d: "An estimate that follows the queue as it moves." },
+      { t: "Free to wait elsewhere", d: "At a café, at home or outside, and back in time." },
+    ],
+    waitArt: [
+      "Illustration: a crowded waiting room, people queueing at a counter, paper tickets in the air and a clock running.",
+      "Illustration: the paper tickets turn into points of light that stream into a phone.",
+      "Demonstration illustration: the phone shows a digital ticket; around it, people wait at a café, at home and in a park.",
     ],
     transformTitle: "The same morning, lived two ways.",
     transformNote: "Illustrative scenario",
